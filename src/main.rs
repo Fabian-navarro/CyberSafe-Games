@@ -1,6 +1,12 @@
 use ::bevy::prelude::*;
+
+mod components;
+
+use components::*;
+
 fn main() {
-    let mut app = App::new();
-    app.add_plugins(DefaultPlugins);
-    app.run();
+    App::new()
+        .add_plugins(DefaultPlugins)
+        .init_state::<GameState>()
+        .run();
 }
