@@ -11,11 +11,9 @@ impl Plugin for MenuPlugin {
     }
 }
 
-// Marker component for menu entities
 #[derive(Component)]
 struct MenuEntity;
 
-// Component to identify which button corresponds to which game
 #[derive(Component)]
 enum MenuButton {
     ChatGame,
@@ -28,7 +26,6 @@ const HOVERED_BUTTON: Color = Color::srgb(0.25, 0.25, 0.25);
 const PRESSED_BUTTON: Color = Color::srgb(0.35, 0.75, 0.35);
 
 pub fn setup_menu(mut commands: Commands) {
-    // Root container
     commands
         .spawn((
             Node {
@@ -56,13 +53,10 @@ pub fn setup_menu(mut commands: Commands) {
                 },
             ));
 
-            // Chat Game Button
             spawn_button(parent, "Chat Game", MenuButton::ChatGame);
 
-            // Connections Game Button
             spawn_button(parent, "Connections Game", MenuButton::ConnectionsGame);
 
-            // Sort Game Button
             spawn_button(parent, "Sort Game", MenuButton::SortGame);
         });
 }
@@ -105,7 +99,6 @@ pub fn menu_action(
         match *interaction {
             Interaction::Pressed => {
                 *color = PRESSED_BUTTON.into();
-                // Change state based on which button was pressed
                 match button {
                     MenuButton::ChatGame => next_state.set(GameState::ChatGame),
                     MenuButton::ConnectionsGame => next_state.set(GameState::ConnectionsGame),
