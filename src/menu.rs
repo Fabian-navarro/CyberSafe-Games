@@ -39,7 +39,6 @@ pub fn setup_menu(mut commands: Commands) {
             MenuEntity,
         ))
         .with_children(|parent| {
-            // Title
             parent.spawn((
                 Text::new("Select a Game"),
                 TextFont {
