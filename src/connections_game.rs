@@ -14,8 +14,8 @@ impl Plugin for ConnectionsGamePlugin {
     }
 }
 
-pub fn setup_connections_game(mut commands: Commands) {}
+fn setup_connections_game(mut commands: Commands) {}
 
-pub fn connections_game_action() {}
+fn connections_game_action() {}
 
-pub fn cleanup_connections_game() {}
+fn cleanup_connections_game() {}

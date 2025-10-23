@@ -17,7 +17,7 @@ impl Plugin for SortGamePlugin {
 #[derive(Component)]
 struct SortGameEntity;
 
-pub fn setup_sort_game(mut commands: Commands) {
+fn setup_sort_game(mut commands: Commands) {
     commands
         .spawn((
             Node {
@@ -46,12 +46,9 @@ pub fn setup_sort_game(mut commands: Commands) {
         });
 }
 
-pub fn sort_game_action() {}
+fn sort_game_action() {}
 
-pub fn cleanup_sort_game(
-    mut commands: Commands,
-    sort_game_query: Query<Entity, With<SortGameEntity>>,
-) {
+fn cleanup_sort_game(mut commands: Commands, sort_game_query: Query<Entity, With<SortGameEntity>>) {
     for entity in &sort_game_query {
         commands.entity(entity).despawn();
     }

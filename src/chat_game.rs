@@ -14,8 +14,8 @@ impl Plugin for ChatGamePlugin {
     }
 }
 
-pub fn setup_chat_game(mut commands: Commands) {}
+fn setup_chat_game(mut commands: Commands) {}
 
-pub fn chat_game_action() {}
+fn chat_game_action() {}
 
-pub fn cleanup_chat_game() {}
+fn cleanup_chat_game() {}

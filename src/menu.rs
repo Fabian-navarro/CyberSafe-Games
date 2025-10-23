@@ -25,7 +25,7 @@ const NORMAL_BUTTON: Color = Color::srgb(0.15, 0.15, 0.15);
 const HOVERED_BUTTON: Color = Color::srgb(0.25, 0.25, 0.25);
 const PRESSED_BUTTON: Color = Color::srgb(0.35, 0.75, 0.35);
 
-pub fn setup_menu(mut commands: Commands) {
+fn setup_menu(mut commands: Commands) {
     commands
         .spawn((
             Node {
@@ -87,7 +87,7 @@ fn spawn_button(parent: &mut RelatedSpawnerCommands<ChildOf>, text: &str, button
         });
 }
 
-pub fn menu_action(
+fn menu_action(
     mut interaction_query: Query<
         (&Interaction, &mut BackgroundColor, &MenuButton),
         Changed<Interaction>,
@@ -114,7 +114,7 @@ pub fn menu_action(
     }
 }
 
-pub fn cleanup_menu(mut commands: Commands, menu_query: Query<Entity, With<MenuEntity>>) {
+fn cleanup_menu(mut commands: Commands, menu_query: Query<Entity, With<MenuEntity>>) {
     for entity in &menu_query {
         commands.entity(entity).despawn();
     }
