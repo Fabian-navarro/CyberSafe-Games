@@ -1,5 +1,5 @@
 use super::components::GameState;
-use bevy::prelude::*;
+use bevy::{prelude::*, transform};
 
 pub struct SortGamePlugin;
 
@@ -8,18 +8,28 @@ impl Plugin for SortGamePlugin {
         app.add_systems(OnEnter(GameState::SortGame), setup_sort_game)
             .add_systems(
                 Update,
-                sort_game_update.run_if(in_state(GameState::SortGame)),
+                (update_dragging_pos, drag_sentence, sort_game_update)
+                    .run_if(in_state(GameState::SortGame)),
             )
             .add_systems(OnExit(GameState::SortGame), cleanup_sort_game);
     }
 }
 
-fn sort_game_update() {
-    //TODO: Drag for sentences, check when dragged to correct spot and snap back or to correct box
+fn sort_game_update(window: Single<&Window>, mouse_button: Res<ButtonInput<MouseButton>>) {
+    if mouse_button.just_pressed(MouseButton::Left) {
+        if let Some(cursor_pos) = window.cursor_position() {
+            println!("{}", cursor_pos);
+        }
+    }
 }
 
 #[derive(Component)]
 struct SortGameEntity;
+
+#[derive(Component)]
+struct Dragging {
+    offset: Vec2,
+}
 
 #[derive(Component)]
 struct Sentence {
@@ -56,6 +66,7 @@ fn get_sentences() -> Vec<(String, bool)> {
 const GOOD_ZONE: Color = Color::srgba(0.2, 0.7, 0.3, 0.3);
 const BAD_ZONE: Color = Color::srgba(0.7, 0.2, 0.2, 0.3);
 const NORMAL_SENTENCE: Color = Color::srgba(0.2, 0.2, 0.2, 0.2);
+const DRAGGING_SENTENCE: Color = Color::srgba(0.5, 0.5, 0.5, 0.5);
 
 fn setup_sort_game(mut commands: Commands) {
     let sentences = get_sentences();
@@ -119,6 +130,63 @@ fn setup_sort_game(mut commands: Commands) {
 
             spawn_drop_zone(parent, "Bad Practices", ZoneType::Bad, BAD_ZONE);
         });
+}
+
+fn drag_sentence(
+    mut commands: Commands,
+    mut sentence_query: Query<
+        (
+            Entity,
+            &UiGlobalTransform,
+            &ComputedNode,
+            &Interaction,
+            &mut BackgroundColor,
+        ),
+        (Changed<Interaction>, With<Sentence>),
+    >,
+    window: Single<&Window>,
+    container_query: Query<Entity, With<SortGameEntity>>, // Root entity
+) {
+    for (entity, ui_transform, computed_node, interaction, mut color) in &mut sentence_query {
+        if *interaction == Interaction::Pressed {
+            if let Some(cursor_pos) = window.cursor_position() {
+                *color = DRAGGING_SENTENCE.into();
+
+                let sentence_center =
+                    ui_transform.translation.xy() * computed_node.inverse_scale_factor();
+                let offset = sentence_center - cursor_pos;
+
+                if let Ok(root_entity) = container_query.single() {
+                    commands.entity(entity).set_parent_in_place(root_entity);
+                }
+
+                commands.entity(entity).insert(Dragging { offset });
+            }
+        } else {
+            commands.entity(entity).remove::<Dragging>();
+            *color = NORMAL_SENTENCE.into();
+        }
+    }
+}
+
+fn update_dragging_pos(
+    mut dragging_query: Query<(&mut Node, &ComputedNode, &mut Dragging)>,
+    window: Single<&Window>,
+) {
+    let Some(cursor_pos) = window.cursor_position() else {
+        return;
+    };
+    for (mut node, computed_node, dragging) in &mut dragging_query {
+        node.position_type = PositionType::Absolute;
+
+        let size_logical = computed_node.size() * computed_node.inverse_scale_factor();
+        let half_size = size_logical / 2.0;
+
+        let target_center = cursor_pos + dragging.offset;
+
+        node.left = Val::Px(target_center.x - half_size.x);
+        node.top = Val::Px(target_center.y - half_size.y);
+    }
 }
 
 fn spawn_drop_zone(
