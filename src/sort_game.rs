@@ -29,7 +29,11 @@ struct SortGameEntity;
 #[derive(Component)]
 struct Dragging {
     offset: Vec2,
+    original_entity: Entity, // Reference to the original button
 }
+
+#[derive(Component)]
+struct DragGhost; // Marker for the dragged copy
 
 #[derive(Component)]
 struct Sentence {
@@ -140,52 +144,115 @@ fn drag_sentence(
             &UiGlobalTransform,
             &ComputedNode,
             &Interaction,
-            &mut BackgroundColor,
+            &Sentence,
         ),
-        (Changed<Interaction>, With<Sentence>),
+        (Changed<Interaction>, With<Sentence>, Without<DragGhost>),
     >,
+    mut visibility_query: Query<&mut Visibility>,
     window: Single<&Window>,
-    container_query: Query<Entity, With<SortGameEntity>>, // Root entity
+    container_query: Query<Entity, With<SortGameEntity>>,
+    // Query to detect when dragging stops
+    ghost_query: Query<(Entity, &Dragging), With<DragGhost>>,
+    mouse_button: Res<ButtonInput<MouseButton>>,
 ) {
-    for (entity, ui_transform, computed_node, interaction, mut color) in &mut sentence_query {
+    // First, handle stopping drag (mouse released)
+    if mouse_button.just_released(MouseButton::Left) {
+        for (ghost_entity, dragging) in &ghost_query {
+            // Make original visible again
+            if let Ok(mut visibility) = visibility_query.get_mut(dragging.original_entity) {
+                *visibility = Visibility::Visible;
+            }
+            // Despawn the ghost
+            commands.entity(ghost_entity).despawn();
+        }
+    }
+
+    // Handle starting drag
+    for (entity, ui_transform, computed_node, interaction, sentence) in &mut sentence_query {
         if *interaction == Interaction::Pressed {
             if let Some(cursor_pos) = window.cursor_position() {
-                *color = DRAGGING_SENTENCE.into();
-
-                let sentence_center =
-                    ui_transform.translation.xy() * computed_node.inverse_scale_factor();
-                let offset = sentence_center - cursor_pos;
-
-                if let Ok(root_entity) = container_query.single() {
-                    commands.entity(entity).set_parent_in_place(root_entity);
+                // Hide the original button
+                if let Ok(mut visibility) = visibility_query.get_mut(entity) {
+                    *visibility = Visibility::Hidden;
                 }
 
-                commands.entity(entity).insert(Dragging { offset });
+                // Convert UI transform to logical coordinates (cursor space)
+                let scale_factor = computed_node.inverse_scale_factor();
+                let sentence_center = ui_transform.translation * scale_factor;
+                let size_logical = computed_node.size() * scale_factor;
+
+                let offset = sentence_center - cursor_pos;
+
+                // Get the root entity to attach the ghost to
+                if let Ok(root_entity) = container_query.single() {
+                    // Spawn a ghost button at the same position
+                    commands.entity(root_entity).with_children(|parent| {
+                        parent
+                            .spawn((
+                                Node {
+                                    position_type: PositionType::Absolute,
+                                    width: Val::Px(size_logical.x),
+                                    min_height: Val::Px(size_logical.y),
+                                    justify_content: JustifyContent::Center,
+                                    align_items: AlignItems::Center,
+                                    padding: UiRect::all(Val::Px(15.0)),
+                                    left: Val::Px(sentence_center.x - size_logical.x / 2.0),
+                                    top: Val::Px(sentence_center.y - size_logical.y / 2.0),
+                                    ..default()
+                                },
+                                BackgroundColor(DRAGGING_SENTENCE),
+                                DragGhost,
+                                Dragging {
+                                    offset,
+                                    original_entity: entity,
+                                },
+                            ))
+                            .with_children(|parent| {
+                                parent.spawn((
+                                    Text::new(sentence.text.clone()),
+                                    TextFont {
+                                        font_size: 18.0,
+                                        ..default()
+                                    },
+                                    TextColor(Color::WHITE),
+                                    TextLayout::new_with_justify(Justify::Center),
+                                ));
+                            });
+                    });
+                }
             }
-        } else {
-            commands.entity(entity).remove::<Dragging>();
-            *color = NORMAL_SENTENCE.into();
         }
     }
 }
 
 fn update_dragging_pos(
-    mut dragging_query: Query<(&mut Node, &ComputedNode, &mut Dragging)>,
+    mut dragging_query: Query<(&mut Node, &Dragging), With<DragGhost>>,
     window: Single<&Window>,
 ) {
     let Some(cursor_pos) = window.cursor_position() else {
         return;
     };
-    for (mut node, computed_node, dragging) in &mut dragging_query {
-        node.position_type = PositionType::Absolute;
 
-        let size_logical = computed_node.size() * computed_node.inverse_scale_factor();
-        let half_size = size_logical / 2.0;
-
+    for (mut node, dragging) in &mut dragging_query {
+        // Calculate the target center position
         let target_center = cursor_pos + dragging.offset;
 
-        node.left = Val::Px(target_center.x - half_size.x);
-        node.top = Val::Px(target_center.y - half_size.y);
+        // Get width from the node
+        let width = if let Val::Px(w) = node.width {
+            w
+        } else {
+            200.0 // fallback
+        };
+
+        let height = if let Val::Px(h) = node.min_height {
+            h
+        } else {
+            60.0 // fallback
+        };
+
+        // Update position
+        node.left = Val::Px(target_center.x - width / 2.0);
+        node.top = Val::Px(target_center.y - height / 2.0);
     }
 }
 
