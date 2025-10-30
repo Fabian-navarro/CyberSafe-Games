@@ -8,7 +8,8 @@ impl Plugin for SortGamePlugin {
         app.add_systems(OnEnter(GameState::SortGame), setup_sort_game)
             .add_systems(
                 Update,
-                (update_dragging_pos, drag_sentence).run_if(in_state(GameState::SortGame)),
+                (update_dragging_pos, drag_sentence, check_drop)
+                    .run_if(in_state(GameState::SortGame)),
             )
             .add_systems(OnExit(GameState::SortGame), cleanup_sort_game);
     }
@@ -126,6 +127,23 @@ fn setup_sort_game(mut commands: Commands) {
         });
 }
 
+fn check_drop(
+    mut commands: Commands,
+    mut drop_zone_query: Query<(&Interaction, &DropZone)>,
+    ghost_query: Query<(Entity, &Dragging), With<DragGhost>>,
+    mouse_button: Res<ButtonInput<MouseButton>>,
+    mut visibility_query: Query<&mut Visibility>,
+) {
+    if mouse_button.just_released(MouseButton::Left) {
+        for (ghost_entity, dragging) in &ghost_query {
+            if let Ok(mut visibility) = visibility_query.get_mut(dragging.original_entity) {
+                *visibility = Visibility::Visible;
+            }
+            commands.entity(ghost_entity).despawn();
+        }
+    }
+}
+
 fn drag_sentence(
     mut commands: Commands,
     mut sentence_query: Query<
@@ -141,18 +159,7 @@ fn drag_sentence(
     mut visibility_query: Query<&mut Visibility>,
     window: Single<&Window>,
     container_query: Query<Entity, With<SortGameEntity>>,
-    ghost_query: Query<(Entity, &Dragging), With<DragGhost>>,
-    mouse_button: Res<ButtonInput<MouseButton>>,
 ) {
-    if mouse_button.just_released(MouseButton::Left) {
-        for (ghost_entity, dragging) in &ghost_query {
-            if let Ok(mut visibility) = visibility_query.get_mut(dragging.original_entity) {
-                *visibility = Visibility::Visible;
-            }
-            commands.entity(ghost_entity).despawn();
-        }
-    }
-
     for (entity, ui_transform, computed_node, interaction, sentence) in &mut sentence_query {
         if *interaction == Interaction::Pressed {
             if let Some(cursor_pos) = window.cursor_position() {
@@ -242,6 +249,7 @@ fn spawn_drop_zone(
 ) {
     parent
         .spawn((
+            Button,
             Node {
                 width: Val::Percent(28.0),
                 height: Val::Percent(100.0),
