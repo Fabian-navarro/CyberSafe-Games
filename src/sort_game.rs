@@ -35,13 +35,7 @@ struct Sentence {
 
 #[derive(Component)]
 struct DropZone {
-    zone_type: ZoneType,
-}
-
-#[derive(Component, PartialEq)]
-enum ZoneType {
-    Good,
-    Bad,
+    is_good: bool,
 }
 
 #[derive(Component)]
@@ -80,7 +74,7 @@ fn setup_sort_game(mut commands: Commands) {
             SortGameEntity,
         ))
         .with_children(|parent| {
-            spawn_drop_zone(parent, "Good Practices", ZoneType::Good, GOOD_ZONE);
+            spawn_drop_zone(parent, "Good Practices", true, GOOD_ZONE);
 
             parent
                 .spawn((Node {
@@ -123,19 +117,40 @@ fn setup_sort_game(mut commands: Commands) {
                         });
                 });
 
-            spawn_drop_zone(parent, "Bad Practices", ZoneType::Bad, BAD_ZONE);
+            spawn_drop_zone(parent, "Bad Practices", false, BAD_ZONE);
         });
 }
 
 fn check_drop(
     mut commands: Commands,
-    mut drop_zone_query: Query<(&Interaction, &DropZone)>,
-    ghost_query: Query<(Entity, &Dragging), With<DragGhost>>,
+    drop_zone_query: Query<(Entity, &Interaction, &DropZone)>,
+    mut ghost_query: Query<(Entity, &Dragging, &Sentence, &mut Node), With<DragGhost>>,
     mouse_button: Res<ButtonInput<MouseButton>>,
     mut visibility_query: Query<&mut Visibility>,
 ) {
     if mouse_button.just_released(MouseButton::Left) {
-        for (ghost_entity, dragging) in &ghost_query {
+        for (ghost_entity, dragging, sentence, mut node) in &mut ghost_query {
+            for (zone_entity, interaction, drop_zone) in &drop_zone_query {
+                if *interaction == Interaction::Hovered {
+                    if sentence.is_good == drop_zone.is_good {
+                        node.position_type = PositionType::Relative;
+                        node.left = Val::Auto;
+                        node.top = Val::Auto;
+                        node.width = Val::Percent(90.0);
+
+                        commands.entity(ghost_entity).remove::<Dragging>();
+                        commands.entity(ghost_entity).remove::<DragGhost>();
+                        commands
+                            .entity(ghost_entity)
+                            .set_parent_in_place(zone_entity);
+                        commands.entity(dragging.original_entity).despawn();
+
+                        return;
+                    }
+                }
+            }
+        }
+        for (ghost_entity, dragging, _sentence, _node) in &ghost_query {
             if let Ok(mut visibility) = visibility_query.get_mut(dragging.original_entity) {
                 *visibility = Visibility::Visible;
             }
@@ -194,6 +209,10 @@ fn drag_sentence(
                                     offset,
                                     original_entity: entity,
                                 },
+                                Sentence {
+                                    text: sentence.text.clone(),
+                                    is_good: sentence.is_good,
+                                },
                             ))
                             .with_children(|parent| {
                                 parent.spawn((
@@ -244,7 +263,7 @@ fn update_dragging_pos(
 fn spawn_drop_zone(
     parent: &mut bevy::ecs::relationship::RelatedSpawnerCommands<ChildOf>,
     title: &str,
-    zone_type: ZoneType,
+    is_good: bool,
     color: Color,
 ) {
     parent
@@ -261,7 +280,7 @@ fn spawn_drop_zone(
             },
             BackgroundColor(color),
             BorderColor::all(Color::WHITE),
-            DropZone { zone_type },
+            DropZone { is_good },
         ))
         .with_children(|parent| {
             parent.spawn((
