@@ -1,5 +1,5 @@
 use super::components::GameState;
-use bevy::{prelude::*, transform};
+use bevy::prelude::*;
 
 pub struct SortGamePlugin;
 
@@ -8,18 +8,9 @@ impl Plugin for SortGamePlugin {
         app.add_systems(OnEnter(GameState::SortGame), setup_sort_game)
             .add_systems(
                 Update,
-                (update_dragging_pos, drag_sentence, sort_game_update)
-                    .run_if(in_state(GameState::SortGame)),
+                (update_dragging_pos, drag_sentence).run_if(in_state(GameState::SortGame)),
             )
             .add_systems(OnExit(GameState::SortGame), cleanup_sort_game);
-    }
-}
-
-fn sort_game_update(window: Single<&Window>, mouse_button: Res<ButtonInput<MouseButton>>) {
-    if mouse_button.just_pressed(MouseButton::Left) {
-        if let Some(cursor_pos) = window.cursor_position() {
-            println!("{}", cursor_pos);
-        }
     }
 }
 
@@ -29,17 +20,16 @@ struct SortGameEntity;
 #[derive(Component)]
 struct Dragging {
     offset: Vec2,
-    original_entity: Entity, // Reference to the original button
+    original_entity: Entity,
 }
 
 #[derive(Component)]
-struct DragGhost; // Marker for the dragged copy
+struct DragGhost;
 
 #[derive(Component)]
 struct Sentence {
     text: String,
     is_good: bool,
-    original_position: Vec2,
 }
 
 #[derive(Component)]
@@ -151,41 +141,32 @@ fn drag_sentence(
     mut visibility_query: Query<&mut Visibility>,
     window: Single<&Window>,
     container_query: Query<Entity, With<SortGameEntity>>,
-    // Query to detect when dragging stops
     ghost_query: Query<(Entity, &Dragging), With<DragGhost>>,
     mouse_button: Res<ButtonInput<MouseButton>>,
 ) {
-    // First, handle stopping drag (mouse released)
     if mouse_button.just_released(MouseButton::Left) {
         for (ghost_entity, dragging) in &ghost_query {
-            // Make original visible again
             if let Ok(mut visibility) = visibility_query.get_mut(dragging.original_entity) {
                 *visibility = Visibility::Visible;
             }
-            // Despawn the ghost
             commands.entity(ghost_entity).despawn();
         }
     }
 
-    // Handle starting drag
     for (entity, ui_transform, computed_node, interaction, sentence) in &mut sentence_query {
         if *interaction == Interaction::Pressed {
             if let Some(cursor_pos) = window.cursor_position() {
-                // Hide the original button
                 if let Ok(mut visibility) = visibility_query.get_mut(entity) {
                     *visibility = Visibility::Hidden;
                 }
 
-                // Convert UI transform to logical coordinates (cursor space)
                 let scale_factor = computed_node.inverse_scale_factor();
                 let sentence_center = ui_transform.translation * scale_factor;
                 let size_logical = computed_node.size() * scale_factor;
 
                 let offset = sentence_center - cursor_pos;
 
-                // Get the root entity to attach the ghost to
                 if let Ok(root_entity) = container_query.single() {
-                    // Spawn a ghost button at the same position
                     commands.entity(root_entity).with_children(|parent| {
                         parent
                             .spawn((
@@ -234,23 +215,20 @@ fn update_dragging_pos(
     };
 
     for (mut node, dragging) in &mut dragging_query {
-        // Calculate the target center position
         let target_center = cursor_pos + dragging.offset;
 
-        // Get width from the node
         let width = if let Val::Px(w) = node.width {
             w
         } else {
-            200.0 // fallback
+            200.0
         };
 
         let height = if let Val::Px(h) = node.min_height {
             h
         } else {
-            60.0 // fallback
+            60.0
         };
 
-        // Update position
         node.left = Val::Px(target_center.x - width / 2.0);
         node.top = Val::Px(target_center.y - height / 2.0);
     }
@@ -314,7 +292,6 @@ fn spawn_sentence(
             Sentence {
                 text: text.clone(),
                 is_good,
-                original_position: Vec2::new(0.0, idx as f32 * 70.0),
             },
         ))
         .with_children(|parent| {
