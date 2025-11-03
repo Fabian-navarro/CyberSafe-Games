@@ -7,4 +7,10 @@ pub enum GameState {
     ChatGame,
     ConnectionsGame,
     SortGame,
+    WinScreen,
+}
+
+#[derive(Resource)]
+pub struct LastGameState {
+    pub game_state: GameState,
 }

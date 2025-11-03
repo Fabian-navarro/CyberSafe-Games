@@ -4,10 +4,12 @@ mod components;
 mod connections_game;
 mod menu;
 mod sort_game;
+mod win_screen;
 use chat_game::ChatGamePlugin;
 use components::*;
 use menu::MenuPlugin;
 use sort_game::SortGamePlugin;
+use win_screen::WinScreenPlugin;
 
 use connections_game::ConnectionsGamePlugin;
 
@@ -20,6 +22,7 @@ fn main() {
         .add_plugins(SortGamePlugin)
         .add_plugins(ChatGamePlugin)
         .add_plugins(ConnectionsGamePlugin)
+        .add_plugins(WinScreenPlugin)
         .run();
 }
 

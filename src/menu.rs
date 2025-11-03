@@ -1,4 +1,4 @@
-use super::components::GameState;
+use super::components::{GameState, LastGameState};
 use bevy::{ecs::relationship::RelatedSpawnerCommands, prelude::*};
 
 pub struct MenuPlugin;
@@ -26,6 +26,9 @@ const HOVERED_BUTTON: Color = Color::srgb(0.25, 0.25, 0.25);
 const PRESSED_BUTTON: Color = Color::srgb(0.35, 0.75, 0.35);
 
 fn setup_menu(mut commands: Commands) {
+    commands.insert_resource(LastGameState {
+        game_state: GameState::Menu,
+    });
     commands
         .spawn((
             Node {
