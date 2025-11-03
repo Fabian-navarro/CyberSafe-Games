@@ -276,6 +276,7 @@ fn spawn_drop_zone(
                 align_items: AlignItems::Center,
                 padding: UiRect::all(Val::Px(15.0)),
                 border: UiRect::all(Val::Px(3.0)),
+                row_gap: Val::Px(10.0),
                 ..default()
             },
             BackgroundColor(color),
