@@ -1,3 +1,5 @@
+use crate::components::LastGameState;
+
 use super::components::GameState;
 use bevy::prelude::*;
 
@@ -13,6 +15,11 @@ impl Plugin for SortGamePlugin {
             )
             .add_systems(OnExit(GameState::SortGame), cleanup_sort_game);
     }
+}
+
+#[derive(Resource)]
+struct SentenceCount {
+    count: usize,
 }
 
 #[derive(Component)]
@@ -60,6 +67,9 @@ const DRAGGING_SENTENCE: Color = Color::srgba(0.5, 0.5, 0.5, 0.5);
 fn setup_sort_game(mut commands: Commands) {
     let sentences = get_sentences();
 
+    commands.insert_resource(SentenceCount {
+        count: sentences.len().clone(),
+    });
     commands
         .spawn((
             Node {
@@ -127,6 +137,7 @@ fn check_drop(
     mut ghost_query: Query<(Entity, &Dragging, &Sentence, &mut Node), With<DragGhost>>,
     mouse_button: Res<ButtonInput<MouseButton>>,
     mut visibility_query: Query<&mut Visibility>,
+    mut sentence_count: ResMut<SentenceCount>,
 ) {
     if mouse_button.just_released(MouseButton::Left) {
         for (ghost_entity, dragging, sentence, mut node) in &mut ghost_query {
@@ -144,6 +155,8 @@ fn check_drop(
                             .entity(ghost_entity)
                             .set_parent_in_place(zone_entity);
                         commands.entity(dragging.original_entity).despawn();
+
+                        sentence_count.count -= 1;
 
                         return;
                     }
@@ -335,7 +348,12 @@ fn spawn_sentence(
         });
 }
 
-fn cleanup_sort_game(mut commands: Commands, sort_game_query: Query<Entity, With<SortGameEntity>>) {
+fn cleanup_sort_game(
+    mut commands: Commands,
+    sort_game_query: Query<Entity, With<SortGameEntity>>,
+    mut last_game_state: ResMut<LastGameState>,
+) {
+    last_game_state.game_state = GameState::SortGame;
     for entity in &sort_game_query {
         commands.entity(entity).despawn();
     }
