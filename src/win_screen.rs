@@ -55,9 +55,8 @@ fn setup_win_screen(mut commands: Commands) {
                     BorderColor::all(Color::srgb(0.3, 0.7, 0.3)),
                 ))
                 .with_children(|parent| {
-                    // Win message
                     parent.spawn((
-                        Text::new("🎉 Congratulations! 🎉"),
+                        Text::new("Congratulations!"),
                         TextFont {
                             font_size: 50.0,
                             ..default()
@@ -68,7 +67,6 @@ fn setup_win_screen(mut commands: Commands) {
                             ..default()
                         },
                     ));
-
                     parent.spawn((
                         Text::new("You completed the challenge!"),
                         TextFont {
@@ -81,8 +79,6 @@ fn setup_win_screen(mut commands: Commands) {
                             ..default()
                         },
                     ));
-
-                    // Replay button
                     parent
                         .spawn((
                             Button,
@@ -108,8 +104,6 @@ fn setup_win_screen(mut commands: Commands) {
                                 TextColor(Color::WHITE),
                             ));
                         });
-
-                    // Main menu button
                     parent
                         .spawn((
                             Button,

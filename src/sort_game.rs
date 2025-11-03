@@ -138,6 +138,7 @@ fn check_drop(
     mouse_button: Res<ButtonInput<MouseButton>>,
     mut visibility_query: Query<&mut Visibility>,
     mut sentence_count: ResMut<SentenceCount>,
+    mut next_state: ResMut<NextState<GameState>>,
 ) {
     if mouse_button.just_released(MouseButton::Left) {
         for (ghost_entity, dragging, sentence, mut node) in &mut ghost_query {
@@ -157,6 +158,9 @@ fn check_drop(
                         commands.entity(dragging.original_entity).despawn();
 
                         sentence_count.count -= 1;
+                        if sentence_count.count == 0 {
+                            next_state.set(GameState::WinScreen);
+                        }
 
                         return;
                     }
