@@ -68,7 +68,7 @@ fn setup_sort_game(mut commands: Commands) {
     let sentences = get_sentences();
 
     commands.insert_resource(SentenceCount {
-        count: sentences.len().clone(),
+        count: sentences.len(),
     });
     commands
         .spawn((
@@ -320,7 +320,6 @@ fn spawn_sentence(
     parent: &mut bevy::ecs::relationship::RelatedSpawnerCommands<ChildOf>,
     text: String,
     is_good: bool,
-    idx: usize,
 ) {
     parent
         .spawn((
