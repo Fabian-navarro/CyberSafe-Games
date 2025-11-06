@@ -121,8 +121,8 @@ fn setup_sort_game(mut commands: Commands) {
                             SentenceContainer,
                         ))
                         .with_children(|parent| {
-                            for (idx, (text, is_good)) in sentences.iter().enumerate() {
-                                spawn_sentence(parent, text.clone(), *is_good, idx);
+                            for (text, is_good) in sentences.iter() {
+                                spawn_sentence(parent, text.clone(), *is_good);
                             }
                         });
                 });
