@@ -1,4 +1,4 @@
-use super::components::GameState;
+use super::components::{GameState, LastGameState};
 use bevy::prelude::*;
 
 pub struct ConnectionsGamePlugin;
@@ -251,7 +251,12 @@ fn update_button_colors(
     }
 }
 
-fn check_for_match(mut game_data: ResMut<ConnectionsGameData>, mut commands: Commands) {
+fn check_for_match(
+    mut game_data: ResMut<ConnectionsGameData>,
+    mut commands: Commands,
+
+    mut next_state: ResMut<NextState<GameState>>,
+) {
     if game_data.selected.len() != 3 {
         return;
     }
@@ -305,13 +310,21 @@ fn check_for_match(mut game_data: ResMut<ConnectionsGameData>, mut commands: Com
                     });
                 }
             }
+            if game_data.matched_categories.len() == 3 {
+                next_state.set(GameState::WinScreen);
+            }
         }
 
         game_data.selected.clear();
     }
 }
 
-fn cleanup_connections_game(mut commands: Commands, query: Query<Entity, With<ConnectionsUI>>) {
+fn cleanup_connections_game(
+    mut commands: Commands,
+    query: Query<Entity, With<ConnectionsUI>>,
+    mut last_game_state: ResMut<LastGameState>,
+) {
+    last_game_state.game_state = GameState::ConnectionsGame;
     for entity in query.iter() {
         commands.entity(entity).despawn();
     }
