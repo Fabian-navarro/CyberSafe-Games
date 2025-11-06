@@ -1,5 +1,6 @@
 use super::components::{GameState, LastGameState};
 use bevy::prelude::*;
+use rand::seq::SliceRandom;
 
 pub struct ConnectionsGamePlugin;
 
@@ -50,8 +51,12 @@ struct ConnectionsGameData {
 
 impl Default for ConnectionsGameData {
     fn default() -> Self {
+        let mut items = get_game_items();
+        let mut rng = rand::rng();
+        items.shuffle(&mut rng);
+
         Self {
-            items: get_game_items(),
+            items,
             selected: Vec::new(),
             matched_categories: Vec::new(),
             button_entities: Vec::new(),
@@ -254,7 +259,6 @@ fn update_button_colors(
 fn check_for_match(
     mut game_data: ResMut<ConnectionsGameData>,
     mut commands: Commands,
-
     mut next_state: ResMut<NextState<GameState>>,
 ) {
     if game_data.selected.len() != 3 {
