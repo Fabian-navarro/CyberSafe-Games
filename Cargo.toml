@@ -7,6 +7,8 @@ edition = "2024"
 bevy = "*"
 rand = "*"
 rust-embed = { version = "*", features = ["include-exclude", "compression"] }
+serde = "*"
+toml = "*"
 
 [profile.dev.package."*"]
 opt-level = 3
