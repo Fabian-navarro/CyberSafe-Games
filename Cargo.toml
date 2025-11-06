@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 bevy = "*"
 rand = "*"
+rust-embed = { version = "*", features = ["include-exclude", "compression"] }
 
 [profile.dev.package."*"]
 opt-level = 3
