@@ -62,7 +62,7 @@ struct SentenceEntry {
 }
 
 fn get_sentences() -> Vec<(String, bool)> {
-    match Assets::get("sentences.toml") {
+    match Assets::get("sort_game.toml") {
         Some(file) => {
             let content = std::str::from_utf8(file.data.as_ref())
                 .expect("Failed to read sentences.toml as UTF-8");
