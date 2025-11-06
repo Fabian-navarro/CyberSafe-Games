@@ -36,9 +36,10 @@ struct ItemButton {
 struct ConnectionsUI;
 
 #[derive(Component)]
-struct CategoryLabel {
-    category: usize,
-}
+struct CategoryGroup;
+
+#[derive(Component)]
+struct GridContainer;
 
 #[derive(Resource)]
 struct ConnectionsGameData {
@@ -46,7 +47,8 @@ struct ConnectionsGameData {
     selected: Vec<usize>,
     matched_categories: Vec<usize>,
     button_entities: Vec<Entity>,
-    container_entity: Option<Entity>,
+    matched_groups_container: Option<Entity>,
+    grid_container: Option<Entity>,
 }
 
 impl Default for ConnectionsGameData {
@@ -60,7 +62,8 @@ impl Default for ConnectionsGameData {
             selected: Vec::new(),
             matched_categories: Vec::new(),
             button_entities: Vec::new(),
-            container_entity: None,
+            matched_groups_container: None,
+            grid_container: None,
         }
     }
 }
@@ -115,6 +118,15 @@ fn get_category_name(category: usize) -> &'static str {
     }
 }
 
+fn get_category_color(category: usize) -> Color {
+    match category {
+        0 => Color::srgb(0.2, 0.6, 0.3),
+        1 => Color::srgb(0.3, 0.4, 0.8),
+        2 => Color::srgb(0.8, 0.5, 0.2),
+        _ => Color::srgb(0.5, 0.5, 0.5),
+    }
+}
+
 fn setup_connections_game(mut commands: Commands, mut game_data: ResMut<ConnectionsGameData>) {
     *game_data = ConnectionsGameData::default();
 
@@ -137,15 +149,29 @@ fn setup_connections_game(mut commands: Commands, mut game_data: ResMut<Connecti
         .spawn((
             Node {
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(20.0),
+                row_gap: Val::Px(10.0),
                 ..default()
             },
             ConnectionsUI,
         ))
         .id();
 
-    game_data.container_entity = Some(container);
     commands.entity(root).add_children(&[container]);
+
+    // Container for matched groups (at the top)
+    let matched_groups = commands
+        .spawn((
+            Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: Val::Px(10.0),
+                ..default()
+            },
+            ConnectionsUI,
+        ))
+        .id();
+
+    game_data.matched_groups_container = Some(matched_groups);
+    commands.entity(container).add_children(&[matched_groups]);
 
     let grid = commands
         .spawn((
@@ -165,10 +191,12 @@ fn setup_connections_game(mut commands: Commands, mut game_data: ResMut<Connecti
                 row_gap: Val::Px(10.0),
                 ..default()
             },
+            GridContainer,
             ConnectionsUI,
         ))
         .id();
 
+    game_data.grid_container = Some(grid);
     commands.entity(container).add_children(&[grid]);
 
     let items_clone = game_data.items.clone();
@@ -239,16 +267,8 @@ fn update_button_colors(
 ) {
     for (item_button, mut bg_color) in button_query.iter_mut() {
         let index = item_button.index;
-        let item_category = game_data.items[index].category;
 
-        if game_data.matched_categories.contains(&item_category) {
-            *bg_color = match item_category {
-                0 => BackgroundColor(Color::srgb(0.2, 0.6, 0.3)),
-                1 => BackgroundColor(Color::srgb(0.3, 0.4, 0.8)),
-                2 => BackgroundColor(Color::srgb(0.8, 0.5, 0.2)),
-                _ => BackgroundColor(Color::srgb(0.5, 0.5, 0.5)),
-            };
-        } else if game_data.selected.contains(&index) {
+        if game_data.selected.contains(&index) {
             *bg_color = BackgroundColor(Color::srgb(0.5, 0.5, 0.2));
         } else {
             *bg_color = BackgroundColor(Color::srgb(0.3, 0.3, 0.35));
@@ -277,43 +297,61 @@ fn check_for_match(
         if !game_data.matched_categories.contains(&matched_category) {
             game_data.matched_categories.push(matched_category);
 
-            if let Some(container) = game_data.container_entity {
-                if let Ok(mut entity_commands) = commands.get_entity(container) {
-                    entity_commands.with_children(|parent| {
-                        parent
-                            .spawn((
-                                Node {
-                                    width: Val::Px(560.0),
-                                    height: Val::Px(80.0),
-                                    justify_content: JustifyContent::Center,
-                                    align_items: AlignItems::Center,
-                                    flex_direction: FlexDirection::Column,
-                                    ..default()
-                                },
-                                BackgroundColor(match matched_category {
-                                    0 => Color::srgb(0.2, 0.6, 0.3),
-                                    1 => Color::srgb(0.3, 0.4, 0.8),
-                                    2 => Color::srgb(0.8, 0.5, 0.2),
-                                    _ => Color::srgb(0.5, 0.5, 0.5),
-                                }),
-                                CategoryLabel {
-                                    category: matched_category,
-                                },
-                                ConnectionsUI,
-                            ))
-                            .with_children(|parent| {
-                                parent.spawn((
-                                    Text::new(get_category_name(matched_category)),
-                                    TextFont {
-                                        font_size: 24.0,
-                                        ..default()
-                                    },
-                                    TextColor(Color::WHITE),
-                                ));
-                            });
-                    });
+            let matched_items: Vec<String> = game_data
+                .selected
+                .iter()
+                .map(|&idx| game_data.items[idx].text.clone())
+                .collect();
+
+            for &selected_idx in &game_data.selected {
+                if let Some(button_entity) = game_data.button_entities.get(selected_idx) {
+                    commands.entity(*button_entity).despawn();
                 }
             }
+
+            if let Some(matched_container) = game_data.matched_groups_container {
+                commands.entity(matched_container).with_children(|parent| {
+                    parent
+                        .spawn((
+                            Node {
+                                width: Val::Px(560.0),
+                                height: Val::Px(120.0),
+                                justify_content: JustifyContent::Center,
+                                align_items: AlignItems::Center,
+                                flex_direction: FlexDirection::Column,
+                                padding: UiRect::all(Val::Px(15.0)),
+                                ..default()
+                            },
+                            BackgroundColor(get_category_color(matched_category)),
+                            CategoryGroup,
+                            ConnectionsUI,
+                        ))
+                        .with_children(|parent| {
+                            parent.spawn((
+                                Text::new(get_category_name(matched_category)),
+                                TextFont {
+                                    font_size: 18.0,
+                                    ..default()
+                                },
+                                TextColor(Color::WHITE),
+                                Node {
+                                    margin: UiRect::bottom(Val::Px(8.0)),
+                                    ..default()
+                                },
+                            ));
+
+                            parent.spawn((
+                                Text::new(matched_items.join(", ")),
+                                TextFont {
+                                    font_size: 22.0,
+                                    ..default()
+                                },
+                                TextColor(Color::WHITE),
+                            ));
+                        });
+                });
+            }
+
             if game_data.matched_categories.len() == 3 {
                 next_state.set(GameState::WinScreen);
             }
