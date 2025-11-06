@@ -1,0 +1,18 @@
+# Sentences for the sorting game
+# Each sentence has text and is_good (true for good practices, false for bad practices)
+
+[[sentences]]
+text = "good"
+is_good = true
+
+[[sentences]]
+text = "bad"
+is_good = false
+
+[[sentences]]
+text = "good"
+is_good = true
+
+[[sentences]]
+text = "bad"
+is_good = false
