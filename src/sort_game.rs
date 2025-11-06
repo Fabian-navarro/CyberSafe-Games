@@ -1,7 +1,9 @@
+use crate::assets::Assets;
 use crate::components::LastGameState;
 
 use super::components::GameState;
 use bevy::prelude::*;
+use serde::Deserialize;
 
 pub struct SortGamePlugin;
 
@@ -48,15 +50,40 @@ struct DropZone {
 #[derive(Component)]
 struct SentenceContainer;
 
+#[derive(Deserialize)]
+struct SentencesConfig {
+    sentences: Vec<SentenceEntry>,
+}
+
+#[derive(Deserialize)]
+struct SentenceEntry {
+    text: String,
+    is_good: bool,
+}
+
 fn get_sentences() -> Vec<(String, bool)> {
-    //TODO: Read from File
-    vec![
-        ("good".to_string(), true),
-        ("bad".to_string(), false),
-        ("bad".to_string(), false),
-        ("good".to_string(), true),
-        ("bad".to_string(), false),
-    ]
+    match Assets::get("sentences.toml") {
+        Some(file) => {
+            let content = std::str::from_utf8(file.data.as_ref())
+                .expect("Failed to read sentences.toml as UTF-8");
+
+            let config: SentencesConfig =
+                toml::from_str(content).expect("Failed to parse sentences.toml");
+
+            config
+                .sentences
+                .into_iter()
+                .map(|s| (s.text, s.is_good))
+                .collect()
+        }
+        None => {
+            error!("sentences.toml not found in assets");
+            vec![
+                ("Default good sentence".to_string(), true),
+                ("Default bad sentence".to_string(), false),
+            ]
+        }
+    }
 }
 
 const GOOD_ZONE: Color = Color::srgba(0.2, 0.7, 0.3, 0.3);
