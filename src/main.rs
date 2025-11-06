@@ -1,4 +1,5 @@
 use ::bevy::prelude::*;
+mod assets;
 mod chat_game;
 mod components;
 mod connections_game;
