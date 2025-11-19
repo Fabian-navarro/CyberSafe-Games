@@ -1,0 +1,46 @@
+[[categories]]
+name = "FRUITS"
+color = [0.2, 0.6, 0.3]
+items = ["APPLE", "BANANA", "ORANGE"]
+
+[[categories]]
+name = "COLORS"
+# Color will be chosen automatically from defaults
+items = ["RED", "BLUE", "GREEN"]
+
+[[categories]]
+name = "ANIMALS"
+color = [0.8, 0.5, 0.2]
+items = ["DOG", "CAT", "BIRD"]
+
+[[categories]]
+name = "PLANETS"
+# No color specified - will use default
+items = ["MARS", "VENUS", "EARTH"]
+
+[[categories]]
+name = "INSTRUMENTS"
+color = [0.7, 0.3, 0.4]
+items = ["GUITAR", "PIANO", "DRUMS"]
+
+[[categories]]
+name = "SPORTS"
+items = ["SOCCER", "TENNIS", "HOCKEY"]
+
+[[categories]]
+name = "METALS"
+color = [0.6, 0.6, 0.6]
+items = ["GOLD", "SILVER", "COPPER"]
+
+[[categories]]
+name = "BEVERAGES"
+items = ["COFFEE", "TEA", "JUICE"]
+
+[[categories]]
+name = "WEATHER"
+color = [0.5, 0.5, 0.7]
+items = ["RAIN", "SNOW", "WIND"]
+
+[[categories]]
+name = "FURNITURE"
+items = ["CHAIR", "TABLE", "SOFA"]
