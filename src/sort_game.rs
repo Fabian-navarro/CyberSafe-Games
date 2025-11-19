@@ -1,4 +1,4 @@
-use crate::assets::Assets;
+use crate::assets::{palette, Assets};
 use crate::components::LastGameState;
 
 use super::components::GameState;
@@ -85,11 +85,10 @@ fn get_sentences() -> Vec<(String, bool)> {
         }
     }
 }
-
-const GOOD_ZONE: Color = Color::srgba(0.2, 0.7, 0.3, 0.3);
-const BAD_ZONE: Color = Color::srgba(0.7, 0.2, 0.2, 0.3);
-const NORMAL_SENTENCE: Color = Color::srgba(0.2, 0.2, 0.2, 0.2);
-const DRAGGING_SENTENCE: Color = Color::srgba(0.5, 0.5, 0.5, 0.5);
+const GOOD_ZONE: Color = palette::GREEN;
+const BAD_ZONE: Color = palette::RED;
+const NORMAL_SENTENCE: Color = palette::GREY;
+const DRAGGING_SENTENCE: Color = palette::LIGHT_GREY;
 
 fn setup_sort_game(mut commands: Commands) {
     let sentences = get_sentences();
@@ -107,7 +106,7 @@ fn setup_sort_game(mut commands: Commands) {
                 padding: UiRect::all(Val::Px(20.0)),
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.1, 0.1, 0.1)),
+            BackgroundColor(palette::WHITE),
             SortGameEntity,
         ))
         .with_children(|parent| {
@@ -129,7 +128,7 @@ fn setup_sort_game(mut commands: Commands) {
                             font_size: 40.0,
                             ..default()
                         },
-                        TextColor(Color::WHITE),
+                        TextColor(palette::TEXT),
                         Node {
                             margin: UiRect::bottom(Val::Px(30.0)),
                             ..default()
@@ -265,7 +264,7 @@ fn drag_sentence(
                                         font_size: 18.0,
                                         ..default()
                                     },
-                                    TextColor(Color::WHITE),
+                                    TextColor(palette::WHITE),
                                     TextLayout::new_with_justify(Justify::Center),
                                 ));
                             });
@@ -324,7 +323,7 @@ fn spawn_drop_zone(
                 ..default()
             },
             BackgroundColor(color),
-            BorderColor::all(Color::WHITE),
+            BorderColor::all(palette::BLACK),
             DropZone { is_good },
         ))
         .with_children(|parent| {
@@ -334,7 +333,7 @@ fn spawn_drop_zone(
                     font_size: 30.0,
                     ..default()
                 },
-                TextColor(Color::WHITE),
+                TextColor(palette::WHITE),
                 Node {
                     margin: UiRect::bottom(Val::Px(20.0)),
                     ..default()
@@ -372,7 +371,7 @@ fn spawn_sentence(
                     font_size: 18.0,
                     ..default()
                 },
-                TextColor(Color::WHITE),
+                TextColor(palette::WHITE),
                 TextLayout::new_with_justify(Justify::Center),
             ));
         });
