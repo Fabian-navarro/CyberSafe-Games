@@ -1,3 +1,4 @@
+use super::assets::palette;
 use super::components::{GameState, LastGameState};
 use bevy::{ecs::relationship::RelatedSpawnerCommands, prelude::*};
 
@@ -21,9 +22,9 @@ enum MenuButton {
     SortGame,
 }
 
-const NORMAL_BUTTON: Color = Color::srgb(0.15, 0.15, 0.15);
-const HOVERED_BUTTON: Color = Color::srgb(0.25, 0.25, 0.25);
-const PRESSED_BUTTON: Color = Color::srgb(0.35, 0.75, 0.35);
+const NORMAL_BUTTON: Color = palette::BUTTON_BG;
+const HOVERED_BUTTON: Color = palette::LIGHT_GREY;
+const PRESSED_BUTTON: Color = palette::GREY;
 
 fn setup_menu(mut commands: Commands) {
     commands.insert_resource(LastGameState {
@@ -39,6 +40,7 @@ fn setup_menu(mut commands: Commands) {
                 flex_direction: FlexDirection::Column,
                 ..default()
             },
+            BackgroundColor(palette::BACKGROUND),
             MenuEntity,
         ))
         .with_children(|parent| {
@@ -48,7 +50,7 @@ fn setup_menu(mut commands: Commands) {
                     font_size: 60.0,
                     ..default()
                 },
-                TextColor(Color::WHITE),
+                TextColor(palette::GREEN),
                 Node {
                     margin: UiRect::all(Val::Px(50.0)),
                     ..default()
@@ -85,7 +87,7 @@ fn spawn_button(parent: &mut RelatedSpawnerCommands<ChildOf>, text: &str, button
                     font_size: 30.0,
                     ..default()
                 },
-                TextColor(Color::WHITE),
+                TextColor(palette::TEXT),
             ));
         });
 }
