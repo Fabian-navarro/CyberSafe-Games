@@ -1,3 +1,5 @@
+use crate::assets::palette;
+
 use super::components::GameState;
 use bevy::prelude::*;
 
@@ -95,7 +97,7 @@ fn setup_chat_game(mut commands: Commands) {
                 flex_direction: FlexDirection::Column,
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.11, 0.11, 0.13)), // Dark background
+            BackgroundColor(palette::BACKGROUND),
             ChatGameRoot,
             ConversationStage(0),
         ))
@@ -110,7 +112,7 @@ fn setup_chat_game(mut commands: Commands) {
                         padding: UiRect::all(Val::Px(15.0)),
                         ..default()
                     },
-                    BackgroundColor(Color::srgb(0.15, 0.15, 0.17)),
+                    BackgroundColor(palette::LIGHT_GREY),
                 ))
                 .with_children(|header| {
                     header.spawn((
@@ -121,19 +123,18 @@ fn setup_chat_game(mut commands: Commands) {
                             border: UiRect::all(Val::Px(2.0)),
                             ..default()
                         },
-                        BackgroundColor(Color::srgb(0.3, 0.6, 0.9)),
-                        BorderColor::all(Color::srgb(0.4, 0.7, 1.0)),
+                        BackgroundColor(palette::GREY),
+                        BorderColor::all(palette::BLACK),
                         BorderRadius::all(Val::Px(20.0)),
                     ));
 
-                    // Contact name
                     header.spawn((
                         Text::new("Best Friend"),
                         TextFont {
                             font_size: 20.0,
                             ..default()
                         },
-                        TextColor(Color::WHITE),
+                        TextColor(palette::BLACK),
                     ));
                 });
 
@@ -142,10 +143,10 @@ fn setup_chat_game(mut commands: Commands) {
                     Node {
                         width: Val::Percent(100.0),
                         flex_direction: FlexDirection::Column,
-                        justify_content: JustifyContent::FlexEnd, // Align messages to bottom
+                        justify_content: JustifyContent::FlexEnd,
                         padding: UiRect::all(Val::Px(15.0)),
-                        overflow: Overflow::clip_y(), // Clip overflow at top
-                        min_height: Val::Px(0.0),     // Allow shrinking
+                        overflow: Overflow::clip_y(),
+                        min_height: Val::Px(0.0),
                         ..default()
                     },
                     ChatMessagesContainer,
@@ -161,14 +162,13 @@ fn setup_chat_game(mut commands: Commands) {
                         flex_direction: FlexDirection::Column,
                         padding: UiRect::all(Val::Px(15.0)),
                         row_gap: Val::Px(10.0),
-                        flex_shrink: 0.0, // Prevent shrinking
+                        flex_shrink: 0.0,
                         ..default()
                     },
-                    BackgroundColor(Color::srgb(0.13, 0.13, 0.15)),
+                    BackgroundColor(palette::LIGHT_GREY),
                     ResponsesContainer,
                 ))
                 .with_children(|responses| {
-                    // Spawn the three response buttons
                     for (idx, response) in get_conversation()[0].responses.iter().enumerate() {
                         spawn_response_button(responses, &response.text, idx);
                     }
@@ -192,7 +192,7 @@ fn spawn_friend_message(parent: &mut ChildSpawnerCommands, text: &str) {
                     padding: UiRect::all(Val::Px(12.0)),
                     ..default()
                 },
-                BackgroundColor(Color::srgb(0.25, 0.25, 0.28)), // Gray bubble for friend
+                BackgroundColor(palette::BLUE),
                 BorderRadius::all(Val::Px(18.0)),
             ))
             .with_children(|bubble| {
@@ -225,7 +225,7 @@ fn spawn_player_message(parent: &mut ChildSpawnerCommands, text: &str) {
                     padding: UiRect::all(Val::Px(12.0)),
                     ..default()
                 },
-                BackgroundColor(Color::srgb(0.2, 0.5, 0.9)),
+                BackgroundColor(palette::GREEN),
                 BorderRadius::all(Val::Px(18.0)),
             ))
             .with_children(|bubble| {
@@ -235,7 +235,7 @@ fn spawn_player_message(parent: &mut ChildSpawnerCommands, text: &str) {
                         font_size: 16.0,
                         ..default()
                     },
-                    TextColor(Color::WHITE),
+                    TextColor(palette::WHITE),
                     TextLayout::new_with_justify(Justify::Left),
                 ));
             });
@@ -253,7 +253,7 @@ fn spawn_response_button(parent: &mut ChildSpawnerCommands, text: &str, response
                 align_items: AlignItems::Center,
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.2, 0.2, 0.22)),
+            BackgroundColor(palette::BUTTON_BG),
             BorderRadius::all(Val::Px(12.0)),
             ResponseButton { response_id },
         ))
@@ -264,7 +264,7 @@ fn spawn_response_button(parent: &mut ChildSpawnerCommands, text: &str, response
                     font_size: 15.0,
                     ..default()
                 },
-                TextColor(Color::WHITE),
+                TextColor(palette::TEXT),
                 TextLayout::new_with_justify(Justify::Center),
             ));
         });
@@ -278,17 +278,17 @@ fn update_button_interaction(
 ) {
     for (interaction, mut color, is_wrong) in &mut interaction_query {
         if is_wrong {
-            *color = BackgroundColor(Color::srgb(0.15, 0.15, 0.15));
+            *color = BackgroundColor(palette::BLACK);
         } else {
             match *interaction {
                 Interaction::Pressed => {
-                    *color = BackgroundColor(Color::srgb(0.15, 0.4, 0.7));
+                    *color = BackgroundColor(palette::CYAN);
                 }
                 Interaction::Hovered => {
-                    *color = BackgroundColor(Color::srgb(0.25, 0.25, 0.27));
+                    *color = BackgroundColor(palette::WHITE);
                 }
                 Interaction::None => {
-                    *color = BackgroundColor(Color::srgb(0.2, 0.2, 0.22));
+                    *color = BackgroundColor(palette::BUTTON_BG);
                 }
             }
         }
@@ -392,7 +392,7 @@ fn show_completion_message(
                     align_items: AlignItems::Center,
                     ..default()
                 },
-                BackgroundColor(Color::srgb(0.2, 0.6, 0.3)),
+                BackgroundColor(palette::VIBRANT_GREEN),
                 BorderRadius::all(Val::Px(12.0)),
             ))
             .with_children(|msg| {
@@ -402,7 +402,7 @@ fn show_completion_message(
                         font_size: 16.0,
                         ..default()
                     },
-                    TextColor(Color::WHITE),
+                    TextColor(palette::WHITE),
                     TextLayout::new_with_justify(Justify::Center),
                 ));
             });
