@@ -1,6 +1,8 @@
 use super::components::{GameState, LastGameState};
+use crate::assets::Assets;
 use bevy::prelude::*;
 use rand::seq::SliceRandom;
+use serde::Deserialize;
 
 pub struct ConnectionsGamePlugin;
 
@@ -49,12 +51,15 @@ struct ConnectionsGameData {
     button_entities: Vec<Entity>,
     matched_groups_container: Option<Entity>,
     grid_container: Option<Entity>,
+    category_names: Vec<String>,
+    category_colors: Vec<Color>,
 }
 
 impl Default for ConnectionsGameData {
     fn default() -> Self {
-        let mut items = get_game_items();
+        let (items, category_names, category_colors) = get_game_items();
         let mut rng = rand::rng();
+        let mut items = items;
         items.shuffle(&mut rng);
 
         Self {
@@ -64,66 +69,143 @@ impl Default for ConnectionsGameData {
             button_entities: Vec::new(),
             matched_groups_container: None,
             grid_container: None,
+            category_names,
+            category_colors,
         }
     }
 }
 
-fn get_game_items() -> Vec<Item> {
-    vec![
-        Item {
-            text: "APPLE".to_string(),
-            category: 0,
-        },
-        Item {
-            text: "BANANA".to_string(),
-            category: 0,
-        },
-        Item {
-            text: "ORANGE".to_string(),
-            category: 0,
-        },
-        Item {
-            text: "RED".to_string(),
-            category: 1,
-        },
-        Item {
-            text: "BLUE".to_string(),
-            category: 1,
-        },
-        Item {
-            text: "GREEN".to_string(),
-            category: 1,
-        },
-        Item {
-            text: "DOG".to_string(),
-            category: 2,
-        },
-        Item {
-            text: "CAT".to_string(),
-            category: 2,
-        },
-        Item {
-            text: "BIRD".to_string(),
-            category: 2,
-        },
-    ]
+#[derive(Deserialize)]
+struct ConnectionsConfig {
+    categories: Vec<CategoryEntry>,
 }
 
-fn get_category_name(category: usize) -> &'static str {
-    match category {
-        0 => "FRUITS",
-        1 => "COLORS",
-        2 => "ANIMALS",
-        _ => "UNKNOWN",
-    }
+#[derive(Deserialize)]
+struct CategoryEntry {
+    name: String,
+    #[serde(default)]
+    color: Option<[f32; 3]>,
+    items: Vec<String>,
 }
 
-fn get_category_color(category: usize) -> Color {
-    match category {
-        0 => Color::srgb(0.2, 0.6, 0.3),
-        1 => Color::srgb(0.3, 0.4, 0.8),
-        2 => Color::srgb(0.8, 0.5, 0.2),
-        _ => Color::srgb(0.5, 0.5, 0.5),
+const DEFAULT_COLORS: [[f32; 3]; 10] = [
+    [0.2, 0.6, 0.3], // Green
+    [0.3, 0.4, 0.8], // Blue
+    [0.8, 0.5, 0.2], // Orange
+    [0.7, 0.3, 0.5], // Pink
+    [0.5, 0.2, 0.7], // Purple
+    [0.4, 0.7, 0.3], // Lime
+    [0.7, 0.6, 0.2], // Yellow
+    [0.3, 0.6, 0.6], // Teal
+    [0.8, 0.3, 0.3], // Red
+    [0.5, 0.5, 0.7], // Lavender
+];
+
+fn get_game_items() -> (Vec<Item>, Vec<String>, Vec<Color>) {
+    match Assets::get("connections_game.toml") {
+        Some(file) => {
+            let content = std::str::from_utf8(file.data.as_ref())
+                .expect("Failed to read connections_game.toml as UTF-8");
+
+            let config: ConnectionsConfig =
+                toml::from_str(content).expect("Failed to parse connections_game.toml");
+
+            let mut rng = rand::rng();
+            let mut selected_categories: Vec<&CategoryEntry> = config.categories.iter().collect();
+            selected_categories.shuffle(&mut rng);
+            let selected_categories: Vec<&CategoryEntry> =
+                selected_categories.into_iter().take(3).collect();
+
+            let mut items = Vec::new();
+            let mut category_names = Vec::new();
+            let mut category_colors = Vec::new();
+
+            for (category_idx, category) in selected_categories.iter().enumerate() {
+                category_names.push(category.name.clone());
+
+                let color = if let Some(color_array) = category.color {
+                    Color::srgb(color_array[0], color_array[1], color_array[2])
+                } else {
+                    let default_color = DEFAULT_COLORS[category_idx % DEFAULT_COLORS.len()];
+                    Color::srgb(default_color[0], default_color[1], default_color[2])
+                };
+                category_colors.push(color);
+
+                for item_text in &category.items {
+                    items.push(Item {
+                        text: item_text.clone(),
+                        category: category_idx,
+                    });
+                }
+            }
+
+            (items, category_names, category_colors)
+        }
+        None => {
+            error!("connections_game.toml not found in assets");
+            (
+                vec![
+                    Item {
+                        text: "APPLE".to_string(),
+                        category: 0,
+                    },
+                    Item {
+                        text: "BANANA".to_string(),
+                        category: 0,
+                    },
+                    Item {
+                        text: "ORANGE".to_string(),
+                        category: 0,
+                    },
+                    Item {
+                        text: "RED".to_string(),
+                        category: 1,
+                    },
+                    Item {
+                        text: "BLUE".to_string(),
+                        category: 1,
+                    },
+                    Item {
+                        text: "GREEN".to_string(),
+                        category: 1,
+                    },
+                    Item {
+                        text: "DOG".to_string(),
+                        category: 2,
+                    },
+                    Item {
+                        text: "CAT".to_string(),
+                        category: 2,
+                    },
+                    Item {
+                        text: "BIRD".to_string(),
+                        category: 2,
+                    },
+                ],
+                vec![
+                    "FRUITS".to_string(),
+                    "COLORS".to_string(),
+                    "ANIMALS".to_string(),
+                ],
+                vec![
+                    Color::srgb(
+                        DEFAULT_COLORS[0][0],
+                        DEFAULT_COLORS[0][1],
+                        DEFAULT_COLORS[0][2],
+                    ),
+                    Color::srgb(
+                        DEFAULT_COLORS[1][0],
+                        DEFAULT_COLORS[1][1],
+                        DEFAULT_COLORS[1][2],
+                    ),
+                    Color::srgb(
+                        DEFAULT_COLORS[2][0],
+                        DEFAULT_COLORS[2][1],
+                        DEFAULT_COLORS[2][2],
+                    ),
+                ],
+            )
+        }
     }
 }
 
@@ -158,7 +240,6 @@ fn setup_connections_game(mut commands: Commands, mut game_data: ResMut<Connecti
 
     commands.entity(root).add_children(&[container]);
 
-    // Container for matched groups (at the top)
     let matched_groups = commands
         .spawn((
             Node {
@@ -310,6 +391,9 @@ fn check_for_match(
             }
 
             if let Some(matched_container) = game_data.matched_groups_container {
+                let category_name = game_data.category_names[matched_category].clone();
+                let category_color = game_data.category_colors[matched_category];
+
                 commands.entity(matched_container).with_children(|parent| {
                     parent
                         .spawn((
@@ -322,13 +406,13 @@ fn check_for_match(
                                 padding: UiRect::all(Val::Px(15.0)),
                                 ..default()
                             },
-                            BackgroundColor(get_category_color(matched_category)),
+                            BackgroundColor(category_color),
                             CategoryGroup,
                             ConnectionsUI,
                         ))
                         .with_children(|parent| {
                             parent.spawn((
-                                Text::new(get_category_name(matched_category)),
+                                Text::new(category_name),
                                 TextFont {
                                     font_size: 18.0,
                                     ..default()
