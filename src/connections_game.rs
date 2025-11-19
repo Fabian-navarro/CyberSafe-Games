@@ -1,5 +1,5 @@
 use super::components::{GameState, LastGameState};
-use crate::assets::Assets;
+use crate::assets::{palette, Assets};
 use bevy::prelude::*;
 use rand::seq::SliceRandom;
 use serde::Deserialize;
@@ -88,17 +88,17 @@ struct CategoryEntry {
     items: Vec<String>,
 }
 
-const DEFAULT_COLORS: [[f32; 3]; 10] = [
-    [0.2, 0.6, 0.3], // Green
-    [0.3, 0.4, 0.8], // Blue
-    [0.8, 0.5, 0.2], // Orange
-    [0.7, 0.3, 0.5], // Pink
-    [0.5, 0.2, 0.7], // Purple
-    [0.4, 0.7, 0.3], // Lime
-    [0.7, 0.6, 0.2], // Yellow
-    [0.3, 0.6, 0.6], // Teal
-    [0.8, 0.3, 0.3], // Red
-    [0.5, 0.5, 0.7], // Lavender
+const DEFAULT_COLORS: [Color; 10] = [
+    palette::GREEN,
+    palette::BLUE,
+    palette::ORANGE,
+    palette::BABY_PINK,
+    palette::PURPLE,
+    palette::VIBRANT_GREEN,
+    palette::YELLOW,
+    palette::NORD_BLUE,
+    palette::RED,
+    palette::CYAN,
 ];
 
 fn get_game_items() -> (Vec<Item>, Vec<String>, Vec<Color>) {
@@ -126,8 +126,7 @@ fn get_game_items() -> (Vec<Item>, Vec<String>, Vec<Color>) {
                 let color = if let Some(color_array) = category.color {
                     Color::srgb(color_array[0], color_array[1], color_array[2])
                 } else {
-                    let default_color = DEFAULT_COLORS[category_idx % DEFAULT_COLORS.len()];
-                    Color::srgb(default_color[0], default_color[1], default_color[2])
+                    DEFAULT_COLORS[category_idx % DEFAULT_COLORS.len()]
                 };
                 category_colors.push(color);
 
@@ -187,23 +186,7 @@ fn get_game_items() -> (Vec<Item>, Vec<String>, Vec<Color>) {
                     "COLORS".to_string(),
                     "ANIMALS".to_string(),
                 ],
-                vec![
-                    Color::srgb(
-                        DEFAULT_COLORS[0][0],
-                        DEFAULT_COLORS[0][1],
-                        DEFAULT_COLORS[0][2],
-                    ),
-                    Color::srgb(
-                        DEFAULT_COLORS[1][0],
-                        DEFAULT_COLORS[1][1],
-                        DEFAULT_COLORS[1][2],
-                    ),
-                    Color::srgb(
-                        DEFAULT_COLORS[2][0],
-                        DEFAULT_COLORS[2][1],
-                        DEFAULT_COLORS[2][2],
-                    ),
-                ],
+                vec![DEFAULT_COLORS[0], DEFAULT_COLORS[1], DEFAULT_COLORS[2]],
             )
         }
     }
@@ -222,7 +205,7 @@ fn setup_connections_game(mut commands: Commands, mut game_data: ResMut<Connecti
                 flex_direction: FlexDirection::Column,
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.1, 0.1, 0.15)),
+            BackgroundColor(palette::BACKGROUND),
             ConnectionsUI,
         ))
         .id();
@@ -296,7 +279,7 @@ fn setup_connections_game(mut commands: Commands, mut game_data: ResMut<Connecti
                         align_items: AlignItems::Center,
                         ..default()
                     },
-                    BackgroundColor(Color::srgb(0.3, 0.3, 0.35)),
+                    BackgroundColor(palette::BUTTON_BG),
                     ItemButton { index },
                     ConnectionsUI,
                 ))
@@ -307,7 +290,7 @@ fn setup_connections_game(mut commands: Commands, mut game_data: ResMut<Connecti
                             font_size: 20.0,
                             ..default()
                         },
-                        TextColor(Color::WHITE),
+                        TextColor(palette::TEXT),
                     ));
                 })
                 .id();
@@ -350,9 +333,9 @@ fn update_button_colors(
         let index = item_button.index;
 
         if game_data.selected.contains(&index) {
-            *bg_color = BackgroundColor(Color::srgb(0.5, 0.5, 0.2));
+            *bg_color = BackgroundColor(palette::GREY);
         } else {
-            *bg_color = BackgroundColor(Color::srgb(0.3, 0.3, 0.35));
+            *bg_color = BackgroundColor(palette::LIGHT_GREY);
         }
     }
 }
@@ -417,7 +400,7 @@ fn check_for_match(
                                     font_size: 18.0,
                                     ..default()
                                 },
-                                TextColor(Color::WHITE),
+                                TextColor(palette::WHITE),
                                 Node {
                                     margin: UiRect::bottom(Val::Px(8.0)),
                                     ..default()
@@ -430,7 +413,7 @@ fn check_for_match(
                                     font_size: 22.0,
                                     ..default()
                                 },
-                                TextColor(Color::WHITE),
+                                TextColor(palette::WHITE),
                             ));
                         });
                 });
