@@ -113,7 +113,6 @@ fn setup_chat_game(mut commands: Commands) {
                     BackgroundColor(Color::srgb(0.15, 0.15, 0.17)),
                 ))
                 .with_children(|header| {
-                    // Contact avatar (circle)
                     header.spawn((
                         Node {
                             width: Val::Px(40.0),
