@@ -1,7 +1,10 @@
 use crate::assets::palette;
+use crate::assets::Assets;
 
 use super::components::GameState;
 use bevy::prelude::*;
+use rand::seq::SliceRandom;
+use serde::Deserialize;
 
 pub struct ChatGamePlugin;
 
@@ -51,41 +54,78 @@ struct Response {
     text: String,
 }
 
+#[derive(Deserialize)]
+struct ChatGameConfig {
+    conversations: Vec<ConversationEntry>,
+}
+
+#[derive(Deserialize)]
+struct ConversationEntry {
+    friend_message: String,
+    responses: Vec<String>,
+    correct_response_id: usize,
+}
+
 fn get_conversation() -> Vec<ConversationNode> {
-    let mut nodes = Vec::new();
+    match Assets::get("chat_game.toml") {
+        Some(file) => {
+            let content = std::str::from_utf8(file.data.as_ref())
+                .expect("Failed to read chat_game.toml as UTF-8");
 
-    nodes.push(ConversationNode {
-        friend_message: "Message 1".to_string(),
-        responses: vec![
-            Response {
-                text: "Correct response".to_string(),
-            },
-            Response {
-                text: "Wrong response A".to_string(),
-            },
-            Response {
-                text: "Wrong response B".to_string(),
-            },
-        ],
-        correct_response_id: 0,
-    });
+            let config: ChatGameConfig =
+                toml::from_str(content).expect("Failed to parse chat_game.toml");
 
-    nodes.push(ConversationNode {
-        friend_message: "Message 2".to_string(),
-        responses: vec![
-            Response {
-                text: "Correct response".to_string(),
-            },
-            Response {
-                text: "Wrong response A".to_string(),
-            },
-            Response {
-                text: "Wrong response B".to_string(),
-            },
-        ],
-        correct_response_id: 0,
-    });
-    nodes
+            config
+                .conversations
+                .into_iter()
+                .map(|entry| ConversationNode {
+                    friend_message: entry.friend_message,
+                    responses: entry
+                        .responses
+                        .into_iter()
+                        .map(|text| Response { text })
+                        .collect(),
+                    correct_response_id: entry.correct_response_id,
+                })
+                .collect()
+        }
+        None => {
+            error!("chat_game.toml not found in assets");
+            // Fallback conversation
+            vec![
+                ConversationNode {
+                    friend_message: "Message 1".to_string(),
+                    responses: vec![
+                        Response {
+                            text: "Correct response".to_string(),
+                        },
+                        Response {
+                            text: "Wrong response A".to_string(),
+                        },
+                        Response {
+                            text: "Wrong response B".to_string(),
+                        },
+                    ],
+                    correct_response_id: 0,
+                },
+                ConversationNode {
+                    friend_message: "Message 2".to_string(),
+                    responses: vec![
+                        Response {
+                            text: "Correct response".to_string(),
+                        },
+                        Response {
+                            text: "Wrong response A".to_string(),
+                        },
+                        Response {
+                            text: "Wrong response B".to_string(),
+                        },
+                    ],
+                    correct_response_id: 0,
+                },
+            ]
+        }
+    }
 }
 
 fn setup_chat_game(mut commands: Commands) {
