@@ -1,0 +1,44 @@
+[[conversations]]
+friend_message = "Hey! Want to meet up after school today?"
+responses = [
+    "Sure! Where do you want to meet?",
+    "I can't today, maybe tomorrow?",
+    "Why don't you come to my house instead?"
+]
+correct_response_id = 0
+
+[[conversations]]
+friend_message = "There's a new gaming cafe downtown. We could check it out!"
+responses = [
+    "That sounds awesome! What time?",
+    "I don't have any money on me.",
+    "My parents won't let me go there."
+]
+correct_response_id = 0
+
+[[conversations]]
+friend_message = "Cool! How about 4pm? I'll bring my Switch!"
+responses = [
+    "Perfect! See you then!",
+    "Actually, I changed my mind.",
+    "Can we invite more people?"
+]
+correct_response_id = 0
+
+[[conversations]]
+friend_message = "By the way, did you finish the math homework?"
+responses = [
+    "Yeah, it was pretty tough. Did you?",
+    "No, can I copy yours?",
+    "Math is stupid anyway."
+]
+correct_response_id = 0
+
+[[conversations]]
+friend_message = "Same here! Mr. Johnson's questions are always tricky."
+responses = [
+    "I know right! See you at 4!",
+    "Whatever, bye.",
+    "I'm going to skip class tomorrow."
+]
+correct_response_id = 0
