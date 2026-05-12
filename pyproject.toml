@@ -1,0 +1,6 @@
+[project]
+name = "cybersafe-games"
+version = "0.1.0"
+dependencies = [
+    "kivy>=2.3.0"
+]
