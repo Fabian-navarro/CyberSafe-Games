@@ -1,0 +1,4 @@
+[[conversations]]
+friend_message = "Hello"
+responses = ["Hi"]
+correct_response_id = 0
