@@ -1,4 +1,6 @@
 from kivy.uix.screenmanager import Screen
+from kivy.uix.label import Label
+from kivy.uix.boxlayout import BoxLayout
 from utils import BackgroundMixin
 import palette
 
@@ -6,3 +8,14 @@ class MainMenuScreen(Screen, BackgroundMixin):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
+        
+        layout = BoxLayout(orientation='vertical', padding=50, spacing=20)
+        
+        title = Label(
+            text="Select a Game",
+            font_size=60,
+            color=palette.GREEN,
+            size_hint=(1, 0.4)
+        )
+        layout.add_widget(title)
+        self.add_widget(layout)
