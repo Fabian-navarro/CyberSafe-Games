@@ -1,16 +1,12 @@
 from kivy.app import App
-from kivy.uix.boxlayout import BoxLayout
-from utils import BackgroundMixin
-import palette
-
-class RootWidget(BoxLayout, BackgroundMixin):
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.set_background(palette.BACKGROUND)
+from kivy.uix.screenmanager import ScreenManager
+from menu import MainMenuScreen
 
 class CyberSafeApp(App):
     def build(self):
-        return RootWidget()
+        sm = ScreenManager()
+        sm.add_widget(MainMenuScreen(name='menu'))
+        return sm
 
 if __name__ == '__main__':
     CyberSafeApp().run()
