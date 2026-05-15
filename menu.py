@@ -18,4 +18,8 @@ class MainMenuScreen(Screen, BackgroundMixin):
             size_hint=(1, 0.4)
         )
         layout.add_widget(title)
+        
+        self.btn_layout = BoxLayout(orientation='vertical', spacing=10, size_hint=(1, 0.6))
+        layout.add_widget(self.btn_layout)
+        
         self.add_widget(layout)
