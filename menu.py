@@ -21,6 +21,7 @@ class MainMenuScreen(Screen, BackgroundMixin):
         layout.add_widget(title)
         
         self.btn_layout = BoxLayout(orientation='vertical', spacing=10, size_hint=(1, 0.6))
+        self.btn_layout.add_widget(self.create_button("Chat Game"))
         layout.add_widget(self.btn_layout)
         
         self.add_widget(layout)
