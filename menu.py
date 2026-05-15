@@ -1,4 +1,5 @@
 from kivy.uix.screenmanager import Screen
+from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.boxlayout import BoxLayout
 from utils import BackgroundMixin
@@ -23,3 +24,16 @@ class MainMenuScreen(Screen, BackgroundMixin):
         layout.add_widget(self.btn_layout)
         
         self.add_widget(layout)
+
+    def create_button(self, text):
+        btn = Button(
+            text=text,
+            size_hint=(None, None),
+            size=(300, 65),
+            pos_hint={'center_x': 0.5},
+            background_normal='',
+            background_color=palette.BUTTON_BG,
+            font_size=30,
+            color=palette.WHITE
+        )
+        return btn
