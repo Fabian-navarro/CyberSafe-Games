@@ -37,6 +37,6 @@ class MainMenuScreen(Screen, BackgroundMixin):
             background_normal='',
             background_color=palette.BUTTON_BG,
             font_size=30,
-            color=palette.WHITE
+            color=palette.TEXT
         )
         return btn
