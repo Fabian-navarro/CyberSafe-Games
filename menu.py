@@ -10,17 +10,17 @@ class MainMenuScreen(Screen, BackgroundMixin):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
         
-        layout = BoxLayout(orientation='vertical', padding=50, spacing=20)
-        
+        layout = BoxLayout(orientation='vertical', padding=[50, 80, 50, 80], spacing=30)
+
         title = Label(
-            text="Select a Game",
-            font_size=60,
+            text="CyberSafe Challenges",
+            font_size=64,
             color=palette.GREEN,
-            size_hint=(1, 0.4)
+            size_hint=(1, 0.3)
         )
         layout.add_widget(title)
-        
-        btn_layout = BoxLayout(orientation='vertical', spacing=10, size_hint=(1, 0.6))
+
+        btn_layout = BoxLayout(orientation='vertical', spacing=15, size_hint=(1, 0.7))
         btn_layout.add_widget(self.create_button("Chat Game", "chat_game"))
         btn_layout.add_widget(self.create_button("Connections Game", "connections_game"))
         btn_layout.add_widget(self.create_button("Sort Game", "sort_game"))
