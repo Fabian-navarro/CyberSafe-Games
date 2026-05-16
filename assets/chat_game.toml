@@ -1,4 +1,8 @@
 [[conversations]]
-friend_message = "Hello"
-responses = ["Hi"]
-correct_response_id = 0
+friend_message = "Hey! I just got a weird message from 'Admin' asking for my password. Should I give it?"
+responses = [
+    "Yeah, it's probably for a security update.",
+    "No! Real admins will never ask for your password.",
+    "I don't know, maybe ask your parents?"
+]
+correct_response_id = 1
