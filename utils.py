@@ -1,4 +1,13 @@
 from kivy.graphics import Color, Rectangle
+import toml
+import os
+
+
+def load_toml(filename):
+    path = os.path.join('assets', filename)
+    with open(path, 'r', encoding='utf-8') as f:
+        return toml.load(f)
+
 
 class BackgroundMixin:
     def update_rect(self, instance, value):

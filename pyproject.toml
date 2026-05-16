@@ -2,5 +2,6 @@
 name = "cybersafe-games"
 version = "0.1.0"
 dependencies = [
-    "kivy>=2.3.0"
+    "kivy>=2.3.0",
+    "toml>=0.10.2"
 ]
