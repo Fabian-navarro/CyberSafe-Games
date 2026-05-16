@@ -20,15 +20,15 @@ class MainMenuScreen(Screen, BackgroundMixin):
         )
         layout.add_widget(title)
         
-        self.btn_layout = BoxLayout(orientation='vertical', spacing=10, size_hint=(1, 0.6))
-        self.btn_layout.add_widget(self.create_button("Chat Game"))
-        self.btn_layout.add_widget(self.create_button("Connections Game"))
-        self.btn_layout.add_widget(self.create_button("Sort Game"))
-        layout.add_widget(self.btn_layout)
+        btn_layout = BoxLayout(orientation='vertical', spacing=10, size_hint=(1, 0.6))
+        btn_layout.add_widget(self.create_button("Chat Game", "chat_game"))
+        btn_layout.add_widget(self.create_button("Connections Game", "connections_game"))
+        btn_layout.add_widget(self.create_button("Sort Game", "sort_game"))
         
+        layout.add_widget(btn_layout)
         self.add_widget(layout)
 
-    def create_button(self, text):
+    def create_button(self, text, screen_name):
         btn = Button(
             text=text,
             size_hint=(None, None),
@@ -39,4 +39,8 @@ class MainMenuScreen(Screen, BackgroundMixin):
             font_size=30,
             color=palette.TEXT
         )
+        btn.bind(on_release=lambda x: self.change_screen(screen_name))
         return btn
+
+    def change_screen(self, screen_name):
+        self.manager.current = screen_name
