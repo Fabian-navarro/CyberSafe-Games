@@ -103,3 +103,11 @@ class ChatGameScreen(Screen, BackgroundMixin):
     def update_responses_bg(self, instance, value):
         self.responses_bg.pos = instance.pos
         self.responses_bg.size = instance.size
+
+    def spawn_friend_message(self, text):
+        msg = ChatMessage(text=text, color=palette.BLUE, align='left')
+        self.messages_container.add_widget(msg)
+
+    def spawn_player_message(self, text):
+        msg = ChatMessage(text=text, color=palette.GREEN, align='right')
+        self.messages_container.add_widget(msg)
