@@ -1,9 +1,10 @@
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
-from kivy.graphics import Color, RoundedRectangle
+from kivy.uix.scrollview import ScrollView
+from kivy.graphics import Color, RoundedRectangle, Rectangle
 from kivy.core.window import Window
-from utils import BackgroundMixin
+from utils import load_toml, BackgroundMixin
 import palette
 
 class ChatMessage(BoxLayout):
@@ -50,3 +51,43 @@ class ChatGameScreen(Screen, BackgroundMixin):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
+        self.conversation = load_toml('chat_game.toml')['conversations']
+
+        self.layout = BoxLayout(orientation='vertical')
+
+        self.header = BoxLayout(orientation='horizontal', size_hint_y=None, height=60, padding=15, spacing=12)
+        with self.header.canvas.before:
+            Color(*palette.LIGHT_GREY)
+            self.header_bg = Rectangle(pos=self.header.pos, size=self.header.size)
+        self.header.bind(pos=self.update_header_bg, size=self.update_header_bg)
+
+        friend_name = Label(text="Best Friend", font_size=20, color=palette.BLACK, halign='left')
+        friend_name.bind(size=friend_name.setter('text_size'))
+        self.header.add_widget(friend_name)
+
+        self.messages_container = BoxLayout(orientation='vertical', padding=15, spacing=12, size_hint_y=None)
+        self.messages_container.bind(minimum_height=self.messages_container.setter('height'))
+
+        self.scroll = ScrollView(size_hint=(1, 1))
+        self.scroll.add_widget(self.messages_container)
+
+        self.responses_container = BoxLayout(orientation='vertical', padding=15, spacing=10, size_hint_y=None)
+        self.responses_container.bind(minimum_height=self.responses_container.setter('height'))
+        with self.responses_container.canvas.before:
+            Color(*palette.LIGHT_GREY)
+            self.responses_bg = Rectangle(pos=self.responses_container.pos, size=self.responses_container.size)
+        self.responses_container.bind(pos=self.update_responses_bg, size=self.update_responses_bg)
+
+        self.layout.add_widget(self.header)
+        self.layout.add_widget(self.scroll)
+        self.layout.add_widget(self.responses_container)
+
+        self.add_widget(self.layout)
+
+    def update_header_bg(self, instance, value):
+        self.header_bg.pos = instance.pos
+        self.header_bg.size = instance.size
+
+    def update_responses_bg(self, instance, value):
+        self.responses_bg.pos = instance.pos
+        self.responses_bg.size = instance.size
