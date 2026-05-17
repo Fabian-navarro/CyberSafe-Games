@@ -4,6 +4,7 @@ from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
 from kivy.graphics import Color, RoundedRectangle, Rectangle
 from kivy.core.window import Window
+from kivy.clock import Clock
 from utils import load_toml, BackgroundMixin
 import palette
 
@@ -107,7 +108,12 @@ class ChatGameScreen(Screen, BackgroundMixin):
     def spawn_friend_message(self, text):
         msg = ChatMessage(text=text, color=palette.BLUE, align='left')
         self.messages_container.add_widget(msg)
+        Clock.schedule_once(self._scroll_to_bottom, 0.1)
 
     def spawn_player_message(self, text):
         msg = ChatMessage(text=text, color=palette.GREEN, align='right')
         self.messages_container.add_widget(msg)
+        Clock.schedule_once(self._scroll_to_bottom, 0.1)
+
+    def _scroll_to_bottom(self, dt):
+        self.scroll.scroll_y = 0
