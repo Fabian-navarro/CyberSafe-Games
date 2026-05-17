@@ -30,7 +30,7 @@ class ChatMessage(BoxLayout):
 
         with self.bubble.canvas.before:
             Color(*color)
-            self.bg_rect = RoundedRectangle(pos=self.bubble.pos, size=self.bubble.size, radius=[18])
+            self.bg_rect = RoundedRectangle(pos=self.bubble.pos, size=self.bubble.size, radius=[20])
         self.bubble.bind(pos=self._update_rect, size=self._update_rect)
 
         self.add_widget(self.bubble)
