@@ -20,7 +20,7 @@ class ChatMessage(BoxLayout):
         self.bubble = Label(
             text=text,
             size_hint=(None, None),
-            padding=[15, 12],
+            padding=[20, 15],
             color=palette.WHITE,
             valign='middle',
             halign='left'
