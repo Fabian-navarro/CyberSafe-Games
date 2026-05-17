@@ -61,8 +61,16 @@ class ChatGameScreen(Screen, BackgroundMixin):
             self.header_bg = Rectangle(pos=self.header.pos, size=self.header.size)
         self.header.bind(pos=self.update_header_bg, size=self.update_header_bg)
 
+        avatar = BoxLayout(size_hint=(None, None), size=(40, 40))
+        with avatar.canvas.before:
+            Color(*palette.GREY)
+            self.avatar_bg = RoundedRectangle(pos=avatar.pos, size=avatar.size, radius=[20])
+        avatar.bind(pos=self.update_avatar_bg, size=self.update_avatar_bg)
+
         friend_name = Label(text="Best Friend", font_size=20, color=palette.BLACK, halign='left')
         friend_name.bind(size=friend_name.setter('text_size'))
+
+        self.header.add_widget(avatar)
         self.header.add_widget(friend_name)
 
         self.messages_container = BoxLayout(orientation='vertical', padding=15, spacing=12, size_hint_y=None)
@@ -87,6 +95,10 @@ class ChatGameScreen(Screen, BackgroundMixin):
     def update_header_bg(self, instance, value):
         self.header_bg.pos = instance.pos
         self.header_bg.size = instance.size
+
+    def update_avatar_bg(self, instance, value):
+        self.avatar_bg.pos = instance.pos
+        self.avatar_bg.size = instance.size
 
     def update_responses_bg(self, instance, value):
         self.responses_bg.pos = instance.pos
