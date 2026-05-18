@@ -6,6 +6,7 @@ from kivy.uix.scrollview import ScrollView
 from kivy.graphics import Color, RoundedRectangle, Rectangle
 from kivy.core.window import Window
 from kivy.clock import Clock
+from kivy.properties import NumericProperty
 from utils import load_toml, BackgroundMixin
 import palette
 
@@ -86,6 +87,8 @@ class ResponseButton(Button):
         self.bg_color_instr.rgba = color
 
 class ChatGameScreen(Screen, BackgroundMixin):
+    stage = NumericProperty(0)
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
@@ -129,6 +132,14 @@ class ChatGameScreen(Screen, BackgroundMixin):
         self.layout.add_widget(self.responses_container)
 
         self.add_widget(self.layout)
+
+    def on_enter(self):
+        self.reset_game()
+
+    def reset_game(self):
+        self.stage = 0
+        self.messages_container.clear_widgets()
+        self.spawn_friend_message(self.conversation[0]['friend_message'])
 
     def update_header_bg(self, instance, value):
         self.header_bg.pos = instance.pos
