@@ -74,7 +74,7 @@ class ChatGameScreen(Screen, BackgroundMixin):
         self.header.add_widget(avatar)
         self.header.add_widget(friend_name)
 
-        self.messages_container = BoxLayout(orientation='vertical', padding=15, spacing=12, size_hint_y=None)
+        self.messages_container = BoxLayout(orientation='vertical', padding=20, spacing=15, size_hint_y=None)
         self.messages_container.bind(minimum_height=self.messages_container.setter('height'))
 
         self.scroll = ScrollView(size_hint=(1, 1))
