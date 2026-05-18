@@ -159,6 +159,8 @@ class ChatGameScreen(Screen, BackgroundMixin):
             if self.stage < len(self.conversation):
                 self.spawn_friend_message(self.conversation[self.stage]['friend_message'])
                 self.update_responses()
+        else:
+            btn.set_wrong()
 
     def update_header_bg(self, instance, value):
         self.header_bg.pos = instance.pos
