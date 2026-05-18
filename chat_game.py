@@ -1,5 +1,6 @@
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
 from kivy.graphics import Color, RoundedRectangle, Rectangle
@@ -47,6 +48,42 @@ class ChatMessage(BoxLayout):
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
         self.bg_rect.size = instance.size
+
+class ResponseButton(Button):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.background_normal = ''
+        self.background_color = palette.BUTTON_BG
+        self.color = palette.TEXT
+        self.size_hint_y = None
+        self.height = 50
+        self.is_wrong = False
+
+        with self.canvas.before:
+            self.bg_color_instr = Color(*palette.BUTTON_BG)
+            self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[12])
+        self.bind(pos=self._update_rect, size=self._update_rect)
+        self.bind(state=self._update_appearance)
+
+    def set_wrong(self):
+        self.is_wrong = True
+        self.disabled = True
+        self.background_color = (0.15, 0.15, 0.15, 1)
+        self.color = (0.5, 0.5, 0.5, 1)
+        self._update_appearance(self, self.state)
+
+    def _update_rect(self, instance, value):
+        self.bg_rect.pos = instance.pos
+        self.bg_rect.size = instance.size
+
+    def _update_appearance(self, instance, value):
+        if self.is_wrong:
+            color = (0.15, 0.15, 0.15, 1)
+        elif value == 'down':
+            color = palette.CYAN
+        else:
+            color = palette.BUTTON_BG
+        self.bg_color_instr.rgba = color
 
 class ChatGameScreen(Screen, BackgroundMixin):
     def __init__(self, **kwargs):
