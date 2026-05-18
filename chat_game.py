@@ -140,6 +140,15 @@ class ChatGameScreen(Screen, BackgroundMixin):
         self.stage = 0
         self.messages_container.clear_widgets()
         self.spawn_friend_message(self.conversation[0]['friend_message'])
+        self.update_responses()
+
+    def update_responses(self):
+        self.responses_container.clear_widgets()
+        if self.stage < len(self.conversation):
+            node = self.conversation[self.stage]
+            for idx, resp_text in enumerate(node['responses']):
+                btn = ResponseButton(text=resp_text)
+                self.responses_container.add_widget(btn)
 
     def update_header_bg(self, instance, value):
         self.header_bg.pos = instance.pos
