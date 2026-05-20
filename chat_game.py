@@ -153,11 +153,13 @@ class ChatGameScreen(Screen, BackgroundMixin):
                 self.responses_container.add_widget(btn)
 
     def handle_response(self, idx, btn):
+        """Processes the player's response and advances the game state."""
         node = self.conversation[self.stage]
         if idx == node['correct_response_id']:
             self.spawn_player_message(node['responses'][idx])
             self.stage += 1
             if self.stage < len(self.conversation):
+                # Small delay for friend's reply to feel natural
                 Clock.schedule_once(lambda dt: self.spawn_friend_message(self.conversation[self.stage]['friend_message']), 0.5)
                 self.update_responses()
             else:
