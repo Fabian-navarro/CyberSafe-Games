@@ -6,3 +6,21 @@ responses = [
     "I don't know, maybe ask your parents?"
 ]
 correct_response_id = 1
+
+[[conversations]]
+friend_message = "Good call. Now someone named 'LuckyWinner' sent me a link saying I won a free iPhone. Should I click it?"
+responses = [
+    "Sounds too good to be true, better ignore it.",
+    "Go for it! Maybe you actually won!",
+    "Click it but don't enter any info."
+]
+correct_response_id = 0
+
+[[conversations]]
+friend_message = "You're right. I should be more careful. Thanks for the help!"
+responses = [
+    "No problem, stay safe!",
+    "Anytime, let's play some games now.",
+    "Be careful with those links!"
+]
+correct_response_id = 0
