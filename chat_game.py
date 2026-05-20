@@ -139,6 +139,7 @@ class ChatGameScreen(Screen, BackgroundMixin):
     def reset_game(self):
         self.stage = 0
         self.messages_container.clear_widgets()
+        self.responses_container.clear_widgets()
         self.spawn_friend_message(self.conversation[0]['friend_message'])
         self.update_responses()
 
