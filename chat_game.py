@@ -177,10 +177,15 @@ class ChatGameScreen(Screen, BackgroundMixin):
             self.comp_bg = RoundedRectangle(pos=msg.pos, size=msg.size, radius=[12])
         msg.bind(pos=self._update_comp_bg, size=self._update_comp_bg)
         self.responses_container.add_widget(msg)
+        Clock.schedule_once(lambda dt: self.go_to_win(), 2)
 
     def _update_comp_bg(self, instance, value):
         self.comp_bg.pos = instance.pos
         self.comp_bg.size = instance.size
+
+    def go_to_win(self):
+        self.manager.last_game_screen = 'chat_game'
+        self.manager.current = 'win_screen'
 
     def update_header_bg(self, instance, value):
         self.header_bg.pos = instance.pos
