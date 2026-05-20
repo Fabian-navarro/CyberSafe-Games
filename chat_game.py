@@ -159,8 +159,28 @@ class ChatGameScreen(Screen, BackgroundMixin):
             if self.stage < len(self.conversation):
                 Clock.schedule_once(lambda dt: self.spawn_friend_message(self.conversation[self.stage]['friend_message']), 0.5)
                 self.update_responses()
+            else:
+                self.show_completion()
         else:
             btn.set_wrong()
+
+    def show_completion(self):
+        self.responses_container.clear_widgets()
+        msg = Label(
+            text="Congratulations you navigated the conversation Safely!",
+            size_hint=(1, None),
+            height=60,
+            color=palette.WHITE
+        )
+        with msg.canvas.before:
+            Color(*palette.VIBRANT_GREEN)
+            self.comp_bg = RoundedRectangle(pos=msg.pos, size=msg.size, radius=[12])
+        msg.bind(pos=self._update_comp_bg, size=self._update_comp_bg)
+        self.responses_container.add_widget(msg)
+
+    def _update_comp_bg(self, instance, value):
+        self.comp_bg.pos = instance.pos
+        self.comp_bg.size = instance.size
 
     def update_header_bg(self, instance, value):
         self.header_bg.pos = instance.pos
