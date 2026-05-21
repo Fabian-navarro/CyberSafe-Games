@@ -2,8 +2,33 @@ from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.button import Button
+from kivy.uix.label import Label
+from kivy.graphics import Color, Rectangle
 from utils import load_toml, BackgroundMixin
 import palette
+
+class MatchedGroup(BoxLayout):
+    def __init__(self, category_name, items_text, color, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = 'vertical'
+        self.size_hint_y = None
+        self.height = 100
+        self.padding = 10
+
+        with self.canvas.before:
+            Color(*color)
+            self.bg_rect = Rectangle(pos=self.pos, size=self.size)
+
+        self.bind(pos=self._update_rect, size=self._update_rect)
+
+        cat_label = Label(text=category_name, font_size=18, color=palette.WHITE)
+        items_label = Label(text=items_text, font_size=20, color=palette.WHITE)
+        self.add_widget(cat_label)
+        self.add_widget(items_label)
+
+    def _update_rect(self, instance, value):
+        self.bg_rect.pos = instance.pos
+        self.bg_rect.size = instance.size
 
 class ConnectionsGameScreen(Screen, BackgroundMixin):
     def __init__(self, **kwargs):
