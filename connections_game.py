@@ -17,18 +17,36 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         self.layout.add_widget(self.grid)
         self.add_widget(self.layout)
 
+        self.selected = []
+        self.items = []
+
     def on_enter(self):
         self.reset_game()
 
     def reset_game(self):
+        self.selected = []
         self.grid.clear_widgets()
-        for cat in self.config['categories']:
+        self.items = []
+        
+        for cat_idx, cat in enumerate(self.config['categories']):
             for item_text in cat['items']:
-                btn = Button(
-                    text=item_text,
-                    background_normal='',
-                    background_color=palette.LIGHT_GREY,
-                    color=palette.TEXT,
-                    font_size=20
-                )
-                self.grid.add_widget(btn)
+                self.items.append({'text': item_text, 'category': cat_idx})
+
+        for i, item in enumerate(self.items):
+            btn = Button(
+                text=item['text'],
+                background_normal='',
+                background_color=palette.LIGHT_GREY,
+                color=palette.TEXT,
+                font_size=20
+            )
+            btn.bind(on_release=lambda x, idx=i: self.handle_click(idx, x))
+            self.grid.add_widget(btn)
+
+    def handle_click(self, idx, btn):
+        if idx in self.selected:
+            self.selected.remove(idx)
+            btn.background_color = palette.LIGHT_GREY
+        else:
+            self.selected.append(idx)
+            btn.background_color = palette.GREY
