@@ -50,3 +50,12 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         elif len(self.selected) < 3:
             self.selected.append(idx)
             btn.background_color = palette.GREY
+            
+        if len(self.selected) == 3:
+            self.check_match()
+
+    def check_match(self):
+        cats = [self.items[i]['category'] for i in self.selected]
+        if cats[0] == cats[1] == cats[2]:
+            print("Match found!")
+        self.selected = []
