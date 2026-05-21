@@ -47,6 +47,6 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         if idx in self.selected:
             self.selected.remove(idx)
             btn.background_color = palette.LIGHT_GREY
-        else:
+        elif len(self.selected) < 3:
             self.selected.append(idx)
             btn.background_color = palette.GREY
