@@ -1,0 +1,11 @@
+[[categories]]
+name = "Passwords"
+items = ["Strong", "Secret", "Unique"]
+
+[[categories]]
+name = "Personal Info"
+items = ["Address", "Phone", "Birthday"]
+
+[[categories]]
+name = "Safety Actions"
+items = ["Block", "Report", "Ask"]
