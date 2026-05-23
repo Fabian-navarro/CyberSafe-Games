@@ -96,6 +96,9 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             )
             self.matched_container.add_widget(group)
             self.rebuild_grid()
+            
+            if len(self.matched_categories) == 3:
+                Clock.schedule_once(lambda dt: self.go_to_win(), 1)
         else:
             # Flash red for incorrect match
             for idx in self.selected:
@@ -120,3 +123,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             )
             btn.bind(on_release=lambda x, idx=i: self.handle_click(idx, x))
             self.grid.add_widget(btn)
+
+    def go_to_win(self):
+        self.manager.last_game_screen = 'connections_game'
+        self.manager.current = 'win_screen'
