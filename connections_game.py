@@ -96,6 +96,13 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             )
             self.matched_container.add_widget(group)
             self.rebuild_grid()
+        else:
+            # Flash red for incorrect match
+            for idx in self.selected:
+                for child in self.grid.children:
+                    if hasattr(child, 'text') and child.text == self.items[idx]['text']:
+                        child.background_color = palette.RED
+                        Clock.schedule_once(lambda dt, c=child: setattr(c, 'background_color', palette.LIGHT_GREY), 0.5)
             
         self.selected = []
 
