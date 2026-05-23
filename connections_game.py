@@ -5,6 +5,7 @@ from kivy.uix.gridlayout import GridLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.graphics import Color, Rectangle
+from kivy.clock import Clock
 from utils import load_toml, BackgroundMixin
 import palette
 
@@ -36,6 +37,11 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
         self.config = load_toml('connections_game.toml')
+        self.default_colors = [
+            palette.GREEN, palette.BLUE, palette.ORANGE, palette.BABY_PINK,
+            palette.PURPLE, palette.VIBRANT_GREEN, palette.YELLOW,
+            palette.NORD_BLUE, palette.RED, palette.CYAN
+        ]
 
         self.layout = BoxLayout(orientation='vertical', padding=20, spacing=10)
         self.matched_container = BoxLayout(orientation='vertical', spacing=10, size_hint_y=None)
@@ -92,7 +98,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             group = MatchedGroup(
                 category_name=self.items[self.selected[0]]['cat_name'],
                 items_text=matched_items_text,
-                color=palette.GREEN # Placeholder color
+                color=self.default_colors[matched_cat % len(self.default_colors)]
             )
             self.matched_container.add_widget(group)
             self.rebuild_grid()
