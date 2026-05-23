@@ -47,6 +47,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         self.add_widget(self.layout)
 
         self.selected = []
+        self.matched_categories = []
         self.items = []
 
     def on_enter(self):
@@ -54,25 +55,21 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
 
     def reset_game(self):
         self.selected = []
+        self.matched_categories = []
         self.grid.clear_widgets()
+        self.matched_container.clear_widgets()
         self.items = []
         
         for cat_idx, cat in enumerate(self.config['categories']):
             for item_text in cat['items']:
-                self.items.append({'text': item_text, 'category': cat_idx})
+                self.items.append({'text': item_text, 'category': cat_idx, 'cat_name': cat['name']})
 
-        for i, item in enumerate(self.items):
-            btn = Button(
-                text=item['text'],
-                background_normal='',
-                background_color=palette.LIGHT_GREY,
-                color=palette.TEXT,
-                font_size=20
-            )
-            btn.bind(on_release=lambda x, idx=i: self.handle_click(idx, x))
-            self.grid.add_widget(btn)
+        self.rebuild_grid()
 
     def handle_click(self, idx, btn):
+        if self.items[idx]['category'] in self.matched_categories:
+            return
+
         if idx in self.selected:
             self.selected.remove(idx)
             btn.background_color = palette.LIGHT_GREY
@@ -86,5 +83,31 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
     def check_match(self):
         cats = [self.items[i]['category'] for i in self.selected]
         if cats[0] == cats[1] == cats[2]:
-            print("Match found!")
+            matched_cat = cats[0]
+            self.matched_categories.append(matched_cat)
+            
+            matched_items_text = ", ".join([self.items[i]['text'] for i in self.selected])
+            group = MatchedGroup(
+                category_name=self.items[self.selected[0]]['cat_name'],
+                items_text=matched_items_text,
+                color=palette.GREEN # Placeholder color
+            )
+            self.matched_container.add_widget(group)
+            self.rebuild_grid()
+            
         self.selected = []
+
+    def rebuild_grid(self):
+        self.grid.clear_widgets()
+        for i, item in enumerate(self.items):
+            if item['category'] in self.matched_categories:
+                continue
+            btn = Button(
+                text=item['text'],
+                background_normal='',
+                background_color=palette.LIGHT_GREY,
+                color=palette.TEXT,
+                font_size=20
+            )
+            btn.bind(on_release=lambda x, idx=i: self.handle_click(idx, x))
+            self.grid.add_widget(btn)
