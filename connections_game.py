@@ -1,3 +1,4 @@
+import random
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
@@ -64,6 +65,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             for item_text in cat['items']:
                 self.items.append({'text': item_text, 'category': cat_idx, 'cat_name': cat['name']})
 
+        random.shuffle(self.items)
         self.rebuild_grid()
 
     def handle_click(self, idx, btn):
