@@ -9,3 +9,15 @@ items = ["Address", "Phone", "Birthday"]
 [[categories]]
 name = "Safety Actions"
 items = ["Block", "Report", "Ask"]
+
+[[categories]]
+name = "Safe Places"
+items = ["School", "Home", "Library"]
+
+[[categories]]
+name = "Trusted People"
+items = ["Parents", "Teachers", "Police"]
+
+[[categories]]
+name = "Web Threats"
+items = ["Virus", "Scam", "Bully"]
