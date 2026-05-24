@@ -1,6 +1,7 @@
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
+from kivy.uix.button import Button
 from kivy.graphics import Color, Rectangle, Line
 from utils import load_toml, BackgroundMixin
 import palette
@@ -56,3 +57,19 @@ class SortGameScreen(Screen, BackgroundMixin):
         self.layout.add_widget(center)
         self.layout.add_widget(self.bad_zone)
         self.add_widget(self.layout)
+
+    def on_enter(self):
+        self.reset_game()
+
+    def reset_game(self):
+        self.sentence_container.clear_widgets()
+        for item in self.sentences_data:
+            btn = Button(
+                text=item['text'],
+                size_hint_y=None,
+                height=60,
+                background_normal='',
+                background_color=palette.GREY,
+                color=palette.WHITE
+            )
+            self.sentence_container.add_widget(btn)
