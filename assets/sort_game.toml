@@ -1,0 +1,15 @@
+[[sentences]]
+text = "Using a strong password with symbols"
+is_good = true
+
+[[sentences]]
+text = "Sharing your password with your best friend"
+is_good = false
+
+[[sentences]]
+text = "Blocking someone who is being mean"
+is_good = true
+
+[[sentences]]
+text = "Clicking on a pop-up that says you won a prize"
+is_good = false
