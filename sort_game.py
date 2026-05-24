@@ -42,7 +42,11 @@ class SortGameScreen(Screen, BackgroundMixin):
         self.good_zone.is_good = True
 
         center = BoxLayout(orientation='vertical', size_hint=(0.4, 1), padding=20)
+        title = Label(text="Sort the Sentences", font_size=40, color=palette.TEXT, size_hint_y=None, height=100)
+        instructions = Label(text="Drag items to the correct zone", font_size=20, color=palette.GREY, size_hint_y=None, height=40)
         self.sentence_container = BoxLayout(orientation='vertical', spacing=10)
+        center.add_widget(title)
+        center.add_widget(instructions)
         center.add_widget(self.sentence_container)
 
         self.bad_zone = DropZone("Bad Practices", palette.RED)
