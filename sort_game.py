@@ -1,8 +1,54 @@
 from kivy.uix.screenmanager import Screen
-from utils import BackgroundMixin
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.label import Label
+from kivy.graphics import Color, Rectangle, Line
+from utils import load_toml, BackgroundMixin
 import palette
+
+class DropZone(BoxLayout):
+    def __init__(self, title, color, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = 'vertical'
+        self.padding = 15
+        self.spacing = 10
+        self.size_hint = (0.3, 1)
+        self.is_good = False
+
+        with self.canvas.before:
+            Color(*color)
+            self.bg_rect = Rectangle(pos=self.pos, size=self.size)
+            Color(*palette.BLACK)
+            self.border = Line(rectangle=(self.x, self.y, self.width, self.height), width=3)
+
+        self.bind(pos=self._update_rect, size=self._update_rect)
+
+        label = Label(text=title, font_size=30, color=palette.WHITE, size_hint_y=None, height=50)
+        self.add_widget(label)
+
+    def _update_rect(self, instance, value):
+        self.bg_rect.pos = instance.pos
+        self.bg_rect.size = instance.size
+        self.border.rectangle = (instance.x, instance.y, instance.width, instance.height)
 
 class SortGameScreen(Screen, BackgroundMixin):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
+        self.sentences_data = load_toml('sort_game.toml')['sentences']
+
+        self.layout = BoxLayout(orientation='horizontal', padding=20)
+
+        self.good_zone = DropZone("Good Practices", palette.GREEN)
+        self.good_zone.is_good = True
+
+        center = BoxLayout(orientation='vertical', size_hint=(0.4, 1), padding=20)
+        self.sentence_container = BoxLayout(orientation='vertical', spacing=10)
+        center.add_widget(self.sentence_container)
+
+        self.bad_zone = DropZone("Bad Practices", palette.RED)
+        self.bad_zone.is_good = False
+
+        self.layout.add_widget(self.good_zone)
+        self.layout.add_widget(center)
+        self.layout.add_widget(self.bad_zone)
+        self.add_widget(self.layout)
