@@ -3,6 +3,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.graphics import Color, Rectangle, Line
+from kivy.clock import Clock
 from utils import load_toml, BackgroundMixin
 import palette
 
@@ -60,12 +61,14 @@ class SortGameScreen(Screen, BackgroundMixin):
 
         self.dragging_widget = None
         self.drag_offset = (0, 0)
+        self.count = 0
 
     def on_enter(self):
         self.reset_game()
 
     def reset_game(self):
         self.sentence_container.clear_widgets()
+        self.count = len(self.sentences_data)
         for item in self.sentences_data:
             btn = Button(
                 text=item['text'],
@@ -153,6 +156,9 @@ class SortGameScreen(Screen, BackgroundMixin):
         self.dragging_widget.original_btn.parent.remove_widget(self.dragging_widget.original_btn)
         new_label = Label(text=self.dragging_widget.text, size_hint_y=None, height=40, color=palette.WHITE)
         zone.add_widget(new_label)
+        self.count -= 1
+        if self.count == 0:
+            print("Game Completed!")
 
     def return_to_origin(self):
         self.dragging_widget.original_btn.opacity = 1
