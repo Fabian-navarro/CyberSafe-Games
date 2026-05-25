@@ -119,3 +119,23 @@ class SortGameScreen(Screen, BackgroundMixin):
 
             return True
         return super().on_touch_move(touch)
+
+    def on_touch_up(self, touch):
+        if touch.grab_current is self and self.dragging_widget:
+            touch.ungrab(self)
+            
+            # Reset zone colors
+            self.good_zone.bg_color.rgba = palette.GREEN
+            self.bad_zone.bg_color.rgba = palette.RED
+
+            if self.good_zone.collide_point(*touch.pos):
+                print("Dropped in Good Zone")
+            elif self.bad_zone.collide_point(*touch.pos):
+                print("Dropped in Bad Zone")
+            else:
+                self.dragging_widget.original_btn.opacity = 1
+
+            self.remove_widget(self.dragging_widget)
+            self.dragging_widget = None
+            return True
+        return super().on_touch_up(touch)
