@@ -101,3 +101,9 @@ class SortGameScreen(Screen, BackgroundMixin):
             touch.grab(self)
             return True
         return False
+
+    def on_touch_move(self, touch):
+        if touch.grab_current is self and self.dragging_widget:
+            self.dragging_widget.center = (touch.x + self.drag_offset[0], touch.y + self.drag_offset[1])
+            return True
+        return super().on_touch_move(touch)
