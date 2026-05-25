@@ -80,6 +80,9 @@ class SortGameScreen(Screen, BackgroundMixin):
             self.sentence_container.add_widget(btn)
 
     def on_sentence_touch_down(self, instance, touch):
+        if self.dragging_widget:
+            return False
+            
         if instance.collide_point(*touch.pos):
             pos_in_window = instance.to_window(*instance.pos)
             self.drag_offset = (pos_in_window[0] + instance.width/2 - touch.x,
