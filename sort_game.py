@@ -16,7 +16,7 @@ class DropZone(BoxLayout):
         self.is_good = False
 
         with self.canvas.before:
-            Color(*color)
+            self.bg_color = Color(*color)
             self.bg_rect = Rectangle(pos=self.pos, size=self.size)
             Color(*palette.BLACK)
             self.border = Line(rectangle=(self.x, self.y, self.width, self.height), width=3)
@@ -58,6 +58,9 @@ class SortGameScreen(Screen, BackgroundMixin):
         self.layout.add_widget(self.bad_zone)
         self.add_widget(self.layout)
 
+        self.dragging_widget = None
+        self.drag_offset = (0, 0)
+
     def on_enter(self):
         self.reset_game()
 
@@ -72,4 +75,29 @@ class SortGameScreen(Screen, BackgroundMixin):
                 background_color=palette.GREY,
                 color=palette.WHITE
             )
+            btn.is_good = item['is_good']
+            btn.bind(on_touch_down=self.on_sentence_touch_down)
             self.sentence_container.add_widget(btn)
+
+    def on_sentence_touch_down(self, instance, touch):
+        if instance.collide_point(*touch.pos):
+            pos_in_window = instance.to_window(*instance.pos)
+            self.drag_offset = (pos_in_window[0] + instance.width/2 - touch.x,
+                               pos_in_window[1] + instance.height/2 - touch.y)
+
+            self.dragging_widget = Button(
+                text=instance.text,
+                size_hint=(None, None),
+                size=instance.size,
+                pos=pos_in_window,
+                background_normal='',
+                background_color=palette.LIGHT_GREY,
+                color=palette.WHITE
+            )
+            self.dragging_widget.is_good = instance.is_good
+            self.dragging_widget.original_btn = instance
+            instance.opacity = 0
+            self.add_widget(self.dragging_widget)
+            touch.grab(self)
+            return True
+        return False
