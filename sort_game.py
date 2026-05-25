@@ -105,5 +105,17 @@ class SortGameScreen(Screen, BackgroundMixin):
     def on_touch_move(self, touch):
         if touch.grab_current is self and self.dragging_widget:
             self.dragging_widget.center = (touch.x + self.drag_offset[0], touch.y + self.drag_offset[1])
+            
+            # Visual feedback for zones
+            if self.good_zone.collide_point(*touch.pos):
+                self.good_zone.bg_color.rgba = (*palette.GREEN[:3], 0.7)
+            else:
+                self.good_zone.bg_color.rgba = palette.GREEN
+
+            if self.bad_zone.collide_point(*touch.pos):
+                self.bad_zone.bg_color.rgba = (*palette.RED[:3], 0.7)
+            else:
+                self.bad_zone.bg_color.rgba = palette.RED
+
             return True
         return super().on_touch_move(touch)
