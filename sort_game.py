@@ -102,7 +102,7 @@ class SortGameScreen(Screen, BackgroundMixin):
                 size=instance.size,
                 pos=pos_in_window,
                 background_normal='',
-                background_color=palette.LIGHT_GREY,
+                background_color=(*palette.LIGHT_GREY[:3], 0.7),
                 color=palette.WHITE
             )
             self.dragging_widget.is_good = instance.is_good
