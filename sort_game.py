@@ -24,8 +24,11 @@ class DropZone(BoxLayout):
 
         self.bind(pos=self._update_rect, size=self._update_rect)
 
-        label = Label(text=title, font_size=30, color=palette.WHITE, size_hint_y=None, height=50)
+        label = Label(text=title, font_size=32, bold=True, color=palette.WHITE, size_hint_y=None, height=60)
         self.add_widget(label)
+        
+        self.items_list = BoxLayout(orientation='vertical', spacing=5)
+        self.add_widget(self.items_list)
 
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
