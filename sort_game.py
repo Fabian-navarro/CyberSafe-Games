@@ -158,7 +158,13 @@ class SortGameScreen(Screen, BackgroundMixin):
         zone.add_widget(new_label)
         self.count -= 1
         if self.count == 0:
-            print("Game Completed!")
+            Clock.schedule_once(lambda dt: self.go_to_win(), 1)
 
     def return_to_origin(self):
+...
+    def return_to_origin(self):
         self.dragging_widget.original_btn.opacity = 1
+
+    def go_to_win(self):
+        self.manager.last_game_screen = 'sort_game'
+        self.manager.current = 'win_screen'
