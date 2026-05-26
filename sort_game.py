@@ -158,14 +158,16 @@ class SortGameScreen(Screen, BackgroundMixin):
         self.dragging_widget.original_btn.parent.remove_widget(self.dragging_widget.original_btn)
         new_label = Label(text=self.dragging_widget.text, size_hint_y=None, height=40, color=palette.WHITE)
         zone.add_widget(new_label)
+        self.feedback_label.text = "Correct!"
+        self.feedback_label.color = palette.GREEN
         self.count -= 1
         if self.count == 0:
             Clock.schedule_once(lambda dt: self.go_to_win(), 1)
 
     def return_to_origin(self):
-...
-    def return_to_origin(self):
         self.dragging_widget.original_btn.opacity = 1
+        self.feedback_label.text = "Try Again!"
+        self.feedback_label.color = palette.RED
 
     def go_to_win(self):
         self.manager.last_game_screen = 'sort_game'
