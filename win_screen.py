@@ -28,6 +28,12 @@ class WinScreen(Screen, BackgroundMixin):
             self.bg_rect = RoundedRectangle(pos=self.content_box.pos, size=self.content_box.size, radius=[20])
         self.content_box.bind(pos=self._update_rect, size=self._update_rect)
 
+        title = Label(text="CONGRATULATIONS!", font_size=40, color=palette.GREEN, bold=True)
+        subtitle = Label(text="Challenge Completed Successfully", font_size=20, color=palette.TEXT)
+        
+        self.content_box.add_widget(title)
+        self.content_box.add_widget(subtitle)
+
         self.layout.add_widget(self.content_box)
         self.add_widget(self.layout)
 
