@@ -41,12 +41,12 @@ class SortGameScreen(Screen, BackgroundMixin):
         self.set_background(palette.BACKGROUND)
         self.sentences_data = load_toml('sort_game.toml')['sentences']
 
-        self.layout = BoxLayout(orientation='horizontal', padding=20)
+        self.layout = BoxLayout(orientation='horizontal', padding=40, spacing=20)
 
         self.good_zone = DropZone("Good Practices", palette.GREEN)
         self.good_zone.is_good = True
 
-        center = BoxLayout(orientation='vertical', size_hint=(0.4, 1), padding=20)
+        center = BoxLayout(orientation='vertical', size_hint=(0.4, 1), padding=[0, 20, 0, 20], spacing=20)
         title = Label(text="Sort the Sentences", font_size=40, color=palette.TEXT, size_hint_y=None, height=100)
         instructions = Label(text="Drag items to the correct zone", font_size=20, color=palette.GREY, size_hint_y=None, height=40)
         self.sentence_container = BoxLayout(orientation='vertical', spacing=10)
