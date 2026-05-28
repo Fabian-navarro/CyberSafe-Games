@@ -1,5 +1,9 @@
 from kivy.uix.screenmanager import Screen
+from kivy.uix.floatlayout import FloatLayout
+from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
+from kivy.uix.button import Button
+from kivy.graphics import Color, RoundedRectangle
 from utils import BackgroundMixin
 import palette
 
@@ -7,4 +11,26 @@ class WinScreen(Screen, BackgroundMixin):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
-        self.add_widget(Label(text="You Win!", color=palette.GREEN, font_size=50))
+
+        self.layout = FloatLayout()
+        
+        # Central content box
+        self.content_box = BoxLayout(
+            orientation='vertical',
+            size_hint=(0.6, 0.5),
+            pos_hint={'center_x': 0.5, 'center_y': 0.5},
+            padding=30,
+            spacing=20
+        )
+        
+        with self.content_box.canvas.before:
+            Color(*palette.WHITE)
+            self.bg_rect = RoundedRectangle(pos=self.content_box.pos, size=self.content_box.size, radius=[20])
+        self.content_box.bind(pos=self._update_rect, size=self._update_rect)
+
+        self.layout.add_widget(self.content_box)
+        self.add_widget(self.layout)
+
+    def _update_rect(self, instance, value):
+        self.bg_rect.pos = instance.pos
+        self.bg_rect.size = instance.size
