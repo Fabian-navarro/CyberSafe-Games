@@ -51,12 +51,17 @@ class WinScreen(Screen, BackgroundMixin):
             color=palette.WHITE,
             font_size=20
         )
+        self.menu_btn.bind(on_release=self.go_to_menu)
+        
         btn_layout.add_widget(self.play_again_btn)
         btn_layout.add_widget(self.menu_btn)
         self.content_box.add_widget(btn_layout)
 
         self.layout.add_widget(self.content_box)
         self.add_widget(self.layout)
+
+    def go_to_menu(self, instance):
+        self.manager.current = 'menu'
 
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
