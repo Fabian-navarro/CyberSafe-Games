@@ -3,7 +3,7 @@ from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.button import Button
-from kivy.graphics import Color, RoundedRectangle
+from kivy.graphics import Color, RoundedRectangle, Line
 from utils import BackgroundMixin
 import palette
 
@@ -26,6 +26,8 @@ class WinScreen(Screen, BackgroundMixin):
         with self.content_box.canvas.before:
             Color(*palette.WHITE)
             self.bg_rect = RoundedRectangle(pos=self.content_box.pos, size=self.content_box.size, radius=[20])
+            Color(*palette.LIGHT_GREY)
+            self.border = Line(rounded_rectangle=(self.content_box.x, self.content_box.y, self.content_box.width, self.content_box.height, 20), width=2)
         self.content_box.bind(pos=self._update_rect, size=self._update_rect)
 
         title = Label(text="CONGRATULATIONS!", font_size=40, color=palette.GREEN, bold=True)
@@ -59,3 +61,4 @@ class WinScreen(Screen, BackgroundMixin):
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
         self.bg_rect.size = instance.size
+        self.border.rounded_rectangle = (instance.x, instance.y, instance.width, instance.height, 20)
