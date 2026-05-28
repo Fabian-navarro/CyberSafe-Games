@@ -34,6 +34,25 @@ class WinScreen(Screen, BackgroundMixin):
         self.content_box.add_widget(title)
         self.content_box.add_widget(subtitle)
 
+        btn_layout = BoxLayout(orientation='horizontal', spacing=20, size_hint_y=None, height=60)
+        self.play_again_btn = Button(
+            text="Play Again",
+            background_normal='',
+            background_color=palette.BUTTON_BG,
+            color=palette.WHITE,
+            font_size=20
+        )
+        self.menu_btn = Button(
+            text="Main Menu",
+            background_normal='',
+            background_color=palette.GREY,
+            color=palette.WHITE,
+            font_size=20
+        )
+        btn_layout.add_widget(self.play_again_btn)
+        btn_layout.add_widget(self.menu_btn)
+        self.content_box.add_widget(btn_layout)
+
         self.layout.add_widget(self.content_box)
         self.add_widget(self.layout)
 
