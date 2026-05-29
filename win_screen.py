@@ -18,10 +18,10 @@ class WinScreen(Screen, BackgroundMixin):
         # Central content box
         self.content_box = BoxLayout(
             orientation='vertical',
-            size_hint=(0.6, 0.5),
+            size_hint=(0.7, 0.6),
             pos_hint={'center_x': 0.5, 'center_y': 0.5},
-            padding=30,
-            spacing=20
+            padding=[40, 50, 40, 50],
+            spacing=30
         )
         
         with self.content_box.canvas.before:
