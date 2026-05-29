@@ -1,12 +1,20 @@
 from kivy.app import App
 from kivy.uix.screenmanager import ScreenManager
 from menu import MainMenuScreen
+from chat_game import ChatGameScreen
+from connections_game import ConnectionsGameScreen
+from sort_game import SortGameScreen
+from win_screen import WinScreen
 
 class CyberSafeApp(App):
     def build(self):
         sm = ScreenManager()
         sm.last_game_screen = 'menu'
         sm.add_widget(MainMenuScreen(name='menu'))
+        sm.add_widget(ChatGameScreen(name='chat_game'))
+        sm.add_widget(ConnectionsGameScreen(name='connections_game'))
+        sm.add_widget(SortGameScreen(name='sort_game'))
+        sm.add_widget(WinScreen(name='win_screen'))
         return sm
 
 if __name__ == '__main__':
