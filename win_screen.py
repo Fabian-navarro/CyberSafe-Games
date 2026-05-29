@@ -4,6 +4,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.graphics import Color, RoundedRectangle, Line
+from kivy.animation import Animation
 from utils import BackgroundMixin
 import palette
 
@@ -61,6 +62,11 @@ class WinScreen(Screen, BackgroundMixin):
 
         self.layout.add_widget(self.content_box)
         self.add_widget(self.layout)
+
+    def on_enter(self):
+        self.content_box.opacity = 0
+        anim = Animation(opacity=1, duration=1)
+        anim.start(self.content_box)
 
     def go_to_menu(self, instance):
         self.manager.current = 'menu'
