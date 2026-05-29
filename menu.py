@@ -10,11 +10,12 @@ class MainMenuScreen(Screen, BackgroundMixin):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
         
-        layout = BoxLayout(orientation='vertical', padding=[50, 80, 50, 80], spacing=30)
+        layout = BoxLayout(orientation='vertical', padding=40, spacing=30)
 
         title = Label(
             text="CyberSafe Challenges",
-            font_size=64,
+            font_size=60,
+            bold=True,
             color=palette.GREEN,
             size_hint=(1, 0.3)
         )
