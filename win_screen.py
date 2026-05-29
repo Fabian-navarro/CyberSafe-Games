@@ -44,6 +44,8 @@ class WinScreen(Screen, BackgroundMixin):
             color=palette.WHITE,
             font_size=20
         )
+        self.play_again_btn.bind(on_release=self.play_again)
+
         self.menu_btn = Button(
             text="Main Menu",
             background_normal='',
@@ -62,6 +64,9 @@ class WinScreen(Screen, BackgroundMixin):
 
     def go_to_menu(self, instance):
         self.manager.current = 'menu'
+
+    def play_again(self, instance):
+        self.manager.current = self.manager.last_game_screen
 
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
