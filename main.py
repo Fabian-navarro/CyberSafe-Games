@@ -5,6 +5,7 @@ from menu import MainMenuScreen
 class CyberSafeApp(App):
     def build(self):
         sm = ScreenManager()
+        sm.last_game_screen = 'menu'
         sm.add_widget(MainMenuScreen(name='menu'))
         return sm
 
