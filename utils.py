@@ -5,8 +5,12 @@ import os
 
 def load_toml(filename):
     path = os.path.join('assets', filename)
-    with open(path, 'r', encoding='utf-8') as f:
-        return toml.load(f)
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            return toml.load(f)
+    except Exception as e:
+        print(f"Error loading {filename}: {e}")
+        return {}
 
 
 class BackgroundMixin:
