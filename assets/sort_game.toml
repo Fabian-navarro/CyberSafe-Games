@@ -1,3 +1,6 @@
+# Sort Game Configuration
+# 'is_good' true means it's a good safety practice.
+
 [[sentences]]
 text = "Using a strong password with symbols"
 is_good = true
