@@ -10,12 +10,18 @@ class CyberSafeApp(App):
     def build(self):
         sm = ScreenManager()
         sm.last_game_screen = 'menu'
+        sm.bind(current=self.on_screen_change)
+        
         sm.add_widget(MainMenuScreen(name='menu'))
         sm.add_widget(ChatGameScreen(name='chat_game'))
         sm.add_widget(ConnectionsGameScreen(name='connections_game'))
         sm.add_widget(SortGameScreen(name='sort_game'))
         sm.add_widget(WinScreen(name='win_screen'))
+        
         return sm
+
+    def on_screen_change(self, instance, value):
+        print(f"Transitioning to screen: {value}")
 
 if __name__ == '__main__':
     CyberSafeApp().run()
