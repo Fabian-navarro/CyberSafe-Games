@@ -1,3 +1,6 @@
+# Connections Game Configuration
+# Each category must have exactly 3 items.
+
 [[categories]]
 name = "Passwords"
 items = ["Strong", "Secret", "Unique"]
