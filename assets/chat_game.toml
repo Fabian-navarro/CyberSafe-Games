@@ -1,3 +1,6 @@
+# Chat Game Dialogue Configuration
+# This file contains the dialogue nodes for the Chat Game.
+
 [[conversations]]
 friend_message = "Hey! I just got a weird message from 'Admin' asking for my password. Should I give it?"
 responses = [
@@ -15,6 +18,15 @@ responses = [
     "Click it but don't enter any info."
 ]
 correct_response_id = 0
+
+[[conversations]]
+friend_message = "Someone in the game lobby is asking for my real name and which school I go to. Is it okay to tell them?"
+responses = [
+    "Only if they seem nice.",
+    "Never share personal info with strangers online!",
+    "Just give them a fake name."
+]
+correct_response_id = 1
 
 [[conversations]]
 friend_message = "You're right. I should be more careful. Thanks for the help!"
