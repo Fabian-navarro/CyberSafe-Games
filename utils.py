@@ -1,4 +1,4 @@
-from kivy.graphics import Color, Rectangle
+from kivy.graphics import Color, Rectangle, Line
 import toml
 import os
 
@@ -23,3 +23,12 @@ class BackgroundMixin:
             Color(*color)
             self.rect = Rectangle(pos=self.pos, size=self.size)
         self.bind(pos=self.update_rect, size=self.update_rect)
+
+    def set_border(self, color, width=2):
+        with self.canvas.after:
+            Color(*color)
+            self.border = Line(rectangle=(self.x, self.y, self.width, self.height), width=width)
+        self.bind(pos=self.update_border, size=self.update_border)
+
+    def update_border(self, instance, value):
+        self.border.rectangle = (instance.x, instance.y, instance.width, instance.height)
