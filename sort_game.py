@@ -115,7 +115,14 @@ class SortGameScreen(Screen, BackgroundMixin):
 
     def on_touch_move(self, touch):
         if touch.grab_current is self and self.dragging_widget:
-            self.dragging_widget.pos = (touch.x + self.drag_offset[0], touch.y + self.drag_offset[1])
+            new_x = touch.x + self.drag_offset[0]
+            new_y = touch.y + self.drag_offset[1]
+            
+            # Clamp to window
+            new_x = max(0, min(Window.width - self.dragging_widget.width, new_x))
+            new_y = max(0, min(Window.height - self.dragging_widget.height, new_y))
+            
+            self.dragging_widget.pos = (new_x, new_y)
             
             # Visual feedback for zones
             if self.good_zone.collide_point(*touch.pos):
