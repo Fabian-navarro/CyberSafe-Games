@@ -40,8 +40,15 @@ class MainMenuScreen(Screen, BackgroundMixin):
             font_size=30,
             color=palette.TEXT
         )
+        btn.bind(state=self._update_btn_color)
         btn.bind(on_release=lambda x: self.change_screen(screen_name))
         return btn
+
+    def _update_btn_color(self, instance, value):
+        if value == 'down':
+            instance.background_color = palette.CYAN
+        else:
+            instance.background_color = palette.BUTTON_BG
 
     def change_screen(self, screen_name):
         self.manager.current = screen_name
