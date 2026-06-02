@@ -51,7 +51,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         self.matched_container = BoxLayout(orientation='vertical', spacing=10, size_hint_y=None)
         self.matched_container.bind(minimum_height=self.matched_container.setter('height'))
 
-        self.grid = GridLayout(cols=3, spacing=10, size_hint=(None, None), size=(560, 380), pos_hint={'center_x': 0.5})
+        self.grid = GridLayout(cols=3, spacing=15, size_hint=(None, None), size=(600, 400), pos_hint={'center_x': 0.5})
 
         self.layout.add_widget(self.matched_container)
         self.layout.add_widget(self.grid)
