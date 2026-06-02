@@ -92,7 +92,7 @@ class ChatGameScreen(Screen, BackgroundMixin):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
-        self.conversation = load_toml('chat_game.toml')['conversations']
+        self.conversation = load_toml('chat_game.toml').get('conversations', [])
 
         self.layout = BoxLayout(orientation='vertical')
 
@@ -140,8 +140,9 @@ class ChatGameScreen(Screen, BackgroundMixin):
         self.stage = 0
         self.messages_container.clear_widgets()
         self.responses_container.clear_widgets()
-        self.spawn_friend_message(self.conversation[0]['friend_message'])
-        self.update_responses()
+        if self.conversation:
+            self.spawn_friend_message(self.conversation[0]['friend_message'])
+            self.update_responses()
 
     def update_responses(self):
         self.responses_container.clear_widgets()
