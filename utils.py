@@ -15,8 +15,9 @@ def load_toml(filename):
 
 class BackgroundMixin:
     def update_rect(self, instance, value):
-        self.rect.pos = instance.pos
-        self.rect.size = instance.size
+        if hasattr(self, 'rect'):
+            self.rect.pos = instance.pos
+            self.rect.size = instance.size
 
     def set_background(self, color):
         with self.canvas.before:
