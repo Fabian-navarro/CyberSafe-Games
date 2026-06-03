@@ -3,7 +3,7 @@ import toml
 import os
 
 
-def load_toml(filename):
+def load_toml(filename: str) -> dict:
     path = os.path.join('assets', filename)
     try:
         with open(path, 'r', encoding='utf-8') as f:
@@ -19,13 +19,13 @@ class BackgroundMixin:
             self.rect.pos = instance.pos
             self.rect.size = instance.size
 
-    def set_background(self, color):
+    def set_background(self, color: tuple):
         with self.canvas.before:
             Color(*color)
             self.rect = Rectangle(pos=self.pos, size=self.size)
         self.bind(pos=self.update_rect, size=self.update_rect)
 
-    def set_border(self, color, width=2):
+    def set_border(self, color: tuple, width: int = 2):
         with self.canvas.after:
             Color(*color)
             self.border = Line(rectangle=(self.x, self.y, self.width, self.height), width=width)
