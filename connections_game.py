@@ -45,7 +45,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
 
         self.layout = BoxLayout(orientation='vertical', padding=20, spacing=10)
         
-        title = Label(text="Connections: Group safety items in 3s", font_size=28, color=palette.GREEN, size_hint_y=None, height=50)
+        title = Label(text="Connections: Group safety items in 3s", font_size=28, color=palette.TEXT, size_hint_y=None, height=50)
         self.layout.add_widget(title)
 
         self.matched_container = BoxLayout(orientation='vertical', spacing=10, size_hint_y=None)
