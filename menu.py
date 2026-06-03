@@ -38,6 +38,7 @@ class MainMenuScreen(Screen, BackgroundMixin):
             background_normal='',
             background_color=palette.BUTTON_BG,
             font_size=30,
+            bold=True,
             color=palette.TEXT
         )
         btn.bind(state=self._update_btn_color)
