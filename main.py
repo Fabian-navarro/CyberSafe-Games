@@ -1,5 +1,5 @@
 from kivy.app import App
-from kivy.uix.screenmanager import ScreenManager
+from kivy.uix.screenmanager import ScreenManager, SlideTransition
 from menu import MainMenuScreen
 from chat_game import ChatGameScreen
 from connections_game import ConnectionsGameScreen
@@ -8,7 +8,7 @@ from win_screen import WinScreen
 
 class CyberSafeApp(App):
     def build(self):
-        sm = ScreenManager()
+        sm = ScreenManager(transition=SlideTransition())
         sm.last_game_screen = 'menu'
         sm.bind(current=self.on_screen_change)
         
