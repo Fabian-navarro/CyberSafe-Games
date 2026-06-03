@@ -6,6 +6,7 @@ from utils import BackgroundMixin
 import palette
 
 class MainMenuScreen(Screen, BackgroundMixin):
+    """The entry point screen of the application where users select a game."""
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
