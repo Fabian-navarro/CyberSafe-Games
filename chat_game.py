@@ -107,6 +107,9 @@ class ChatGameScreen(Screen, BackgroundMixin):
             Color(*palette.GREY)
             self.avatar_bg = RoundedRectangle(pos=avatar.pos, size=avatar.size, radius=[20])
         avatar.bind(pos=self.update_avatar_bg, size=self.update_avatar_bg)
+        
+        icon = Label(text="👤", font_size=24)
+        avatar.add_widget(icon)
 
         friend_name = Label(text="Best Friend", font_size=20, color=palette.BLACK, halign='left')
         friend_name.bind(size=friend_name.setter('text_size'))
