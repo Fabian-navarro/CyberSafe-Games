@@ -68,7 +68,7 @@ class SortGameScreen(Screen, BackgroundMixin):
             btn = Button(
                 text=item['text'],
                 size_hint_y=None,
-                height=60,
+                height=50,
                 background_normal='',
                 background_color=palette.GREY,
                 color=palette.WHITE
