@@ -9,6 +9,7 @@ from utils import BackgroundMixin
 import palette
 
 class WinScreen(Screen, BackgroundMixin):
+    """Screen shown when a user completes a game successfully."""
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
