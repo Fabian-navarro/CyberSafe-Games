@@ -51,8 +51,10 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         self.selected = []
         self.matched_categories = []
         self.items = []
+        self.clickable = True
 
     def on_enter(self):
+        self.clickable = True
         self.reset_game()
 
     def reset_game(self):
@@ -70,6 +72,8 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         self.rebuild_grid()
 
     def handle_click(self, idx, btn):
+        if not self.clickable:
+            return
         if self.items[idx]['category'] in self.matched_categories:
             return
 
@@ -81,6 +85,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             btn.background_color = palette.GREY
             
         if len(self.selected) == 3:
+            self.clickable = False
             self.check_match()
 
     def check_match(self):
@@ -100,6 +105,8 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             
             if len(self.matched_categories) == 3:
                 Clock.schedule_once(lambda dt: self.go_to_win(), 1)
+            else:
+                self.clickable = True
         else:
             # Flash red for incorrect match
             for idx in self.selected:
@@ -107,6 +114,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
                     if hasattr(child, 'text') and child.text == self.items[idx]['text']:
                         child.background_color = palette.RED
                         Clock.schedule_once(lambda dt, c=child: setattr(c, 'background_color', palette.LIGHT_GREY), 0.5)
+            Clock.schedule_once(lambda dt: setattr(self, 'clickable', True), 0.5)
             
         self.selected = []
 
