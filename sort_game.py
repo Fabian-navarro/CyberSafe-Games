@@ -7,7 +7,7 @@ from kivy.clock import Clock
 from utils import load_toml, BackgroundMixin
 import palette
 
-class DropZone(BoxLayout):
+class DropZone(BoxLayout, BackgroundMixin):
     def __init__(self, title, color, **kwargs):
         super().__init__(**kwargs)
         self.orientation = 'vertical'
@@ -15,25 +15,15 @@ class DropZone(BoxLayout):
         self.spacing = 10
         self.size_hint = (0.3, 1)
         self.is_good = False
-
-        with self.canvas.before:
-            self.bg_color = Color(*color)
-            self.bg_rect = Rectangle(pos=self.pos, size=self.size)
-            Color(*palette.BLACK)
-            self.border = Line(rectangle=(self.x, self.y, self.width, self.height), width=3)
-
-        self.bind(pos=self._update_rect, size=self._update_rect)
+        self.set_background(color)
+        self.set_border(palette.BLACK, width=3)
+        self.bg_color = self.canvas.before.children[0] # Color instruction
 
         label = Label(text=title, font_size=32, bold=True, color=palette.WHITE, size_hint_y=None, height=60)
         self.add_widget(label)
         
         self.items_list = BoxLayout(orientation='vertical', spacing=5)
         self.add_widget(self.items_list)
-
-    def _update_rect(self, instance, value):
-        self.bg_rect.pos = instance.pos
-        self.bg_rect.size = instance.size
-        self.border.rectangle = (instance.x, instance.y, instance.width, instance.height)
 
 class SortGameScreen(Screen, BackgroundMixin):
     def __init__(self, **kwargs):
