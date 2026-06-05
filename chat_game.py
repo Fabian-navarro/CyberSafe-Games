@@ -96,6 +96,23 @@ class ChatGameScreen(Screen, BackgroundMixin):
 
         self.layout = BoxLayout(orientation='vertical')
 
+        self.setup_header()
+
+        self.messages_container = BoxLayout(orientation='vertical', padding=20, spacing=15, size_hint_y=None)
+        self.messages_container.bind(minimum_height=self.messages_container.setter('height'))
+
+        self.scroll = ScrollView(size_hint=(1, 1))
+        self.scroll.add_widget(self.messages_container)
+
+        self.setup_responses_area()
+
+        self.layout.add_widget(self.header)
+        self.layout.add_widget(self.scroll)
+        self.layout.add_widget(self.responses_container)
+
+        self.add_widget(self.layout)
+
+    def setup_header(self):
         self.header = BoxLayout(orientation='horizontal', size_hint_y=None, height=60, padding=15, spacing=12)
         with self.header.canvas.before:
             Color(*palette.LIGHT_GREY)
@@ -117,24 +134,13 @@ class ChatGameScreen(Screen, BackgroundMixin):
         self.header.add_widget(avatar)
         self.header.add_widget(friend_name)
 
-        self.messages_container = BoxLayout(orientation='vertical', padding=20, spacing=15, size_hint_y=None)
-        self.messages_container.bind(minimum_height=self.messages_container.setter('height'))
-
-        self.scroll = ScrollView(size_hint=(1, 1))
-        self.scroll.add_widget(self.messages_container)
-
+    def setup_responses_area(self):
         self.responses_container = BoxLayout(orientation='vertical', padding=15, spacing=10, size_hint_y=None)
         self.responses_container.bind(minimum_height=self.responses_container.setter('height'))
         with self.responses_container.canvas.before:
             Color(*palette.LIGHT_GREY)
             self.responses_bg = Rectangle(pos=self.responses_container.pos, size=self.responses_container.size)
         self.responses_container.bind(pos=self.update_responses_bg, size=self.update_responses_bg)
-
-        self.layout.add_widget(self.header)
-        self.layout.add_widget(self.scroll)
-        self.layout.add_widget(self.responses_container)
-
-        self.add_widget(self.layout)
 
     def on_enter(self):
         self.reset_game()
