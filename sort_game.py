@@ -26,6 +26,7 @@ class DropZone(BoxLayout, BackgroundMixin):
         self.add_widget(self.items_list)
 
 class SortGameScreen(Screen, BackgroundMixin):
+    """A drag-and-drop game for sorting safety practices into zones."""
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
