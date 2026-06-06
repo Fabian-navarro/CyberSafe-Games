@@ -2,5 +2,10 @@ __pycache__/
 *.pyc
 .venv/
 .env
+dist/
+build/
+*.egg-info/
+.kivy/
+logs/
 target/
 backup_files/
