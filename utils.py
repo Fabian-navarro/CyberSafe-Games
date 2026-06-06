@@ -13,6 +13,11 @@ def load_toml(filename: str) -> dict:
         return {}
 
 
+def validate_schema(data: dict, required_keys: list) -> bool:
+    """Checks if the data dictionary contains all required keys."""
+    return all(key in data for key in required_keys)
+
+
 class BackgroundMixin:
     def update_rect(self, instance, value):
         if hasattr(self, 'rect'):
