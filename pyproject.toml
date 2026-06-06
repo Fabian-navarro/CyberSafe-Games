@@ -1,7 +1,17 @@
 [project]
 name = "cybersafe-games"
 version = "0.1.0"
+description = "A collection of educational games about cyber safety."
+authors = [
+    { name = "CyberSafe Team", email = "info@cybersafe.example.com" }
+]
 dependencies = [
     "kivy>=2.3.0",
     "toml>=0.10.2"
 ]
+readme = "README.md"
+requires-python = ">=3.9"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
