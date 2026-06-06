@@ -18,3 +18,10 @@ A collection of educational games about cyber safety.
 pip install -r requirements.txt
 python main.py
 ```
+
+## Development
+
+To run tests:
+```bash
+python tests.py
+```
