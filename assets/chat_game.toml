@@ -29,6 +29,15 @@ responses = [
 correct_response_id = 1
 
 [[conversations]]
+friend_message = "What about sharing a photo of myself? They said it's just for their friend list."
+responses = [
+    "Be careful, once a photo is online, you can't take it back.",
+    "Sure, photos are harmless.",
+    "Only if it's a cool photo!"
+]
+correct_response_id = 0
+
+[[conversations]]
 friend_message = "You're right. I should be more careful. Thanks for the help!"
 responses = [
     "No problem, stay safe!",
@@ -36,4 +45,3 @@ responses = [
     "Be careful with those links!"
 ]
 correct_response_id = 0
-# End of file
