@@ -32,8 +32,8 @@ class WinScreen(Screen, BackgroundMixin):
             self.border = Line(rounded_rectangle=(self.content_box.x, self.content_box.y, self.content_box.width, self.content_box.height, 20), width=2)
         self.content_box.bind(pos=self._update_rect, size=self._update_rect)
 
-        title = Label(text="CONGRATULATIONS!", font_size=40, color=palette.GREEN, bold=True)
-        subtitle = Label(text="Challenge Completed Successfully", font_size=20, color=palette.TEXT)
+        title = Label(text="CHAMPION!", font_size=48, color=palette.GREEN, bold=True)
+        subtitle = Label(text="You've mastered this CyberSafe Challenge!", font_size=24, color=palette.TEXT)
         
         self.content_box.add_widget(title)
         self.content_box.add_widget(subtitle)
