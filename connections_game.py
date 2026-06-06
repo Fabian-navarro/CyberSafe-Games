@@ -2,6 +2,7 @@ import random
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
+from kivy.uix.scrollview import ScrollView
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.graphics import Color, Rectangle
@@ -39,12 +40,14 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         title = Label(text="Connections: Group safety items in 3s", font_size=28, color=palette.TEXT, size_hint_y=None, height=50)
         self.layout.add_widget(title)
 
+        self.matched_scroll = ScrollView(size_hint_y=None, height=220)
         self.matched_container = BoxLayout(orientation='vertical', spacing=10, size_hint_y=None)
         self.matched_container.bind(minimum_height=self.matched_container.setter('height'))
+        self.matched_scroll.add_widget(self.matched_container)
 
         self.grid = GridLayout(cols=3, spacing=15, size_hint=(None, None), size=(600, 400), pos_hint={'center_x': 0.5})
 
-        self.layout.add_widget(self.matched_container)
+        self.layout.add_widget(self.matched_scroll)
         self.layout.add_widget(self.grid)
         self.add_widget(self.layout)
 
