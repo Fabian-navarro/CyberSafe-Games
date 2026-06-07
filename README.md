@@ -8,6 +8,12 @@ A collection of educational games about cyber safety.
 - **Connections Game:** Group related safety concepts into categories.
 - **Sort Game:** Drag and drop practices into 'Good' or 'Bad' zones.
 
+## Screenshots
+
+![Main Menu](assets/screenshots/menu.png)
+![Chat Game](assets/screenshots/chat.png)
+![Connections Game](assets/screenshots/connections.png)
+
 ## Requirements
 - Python 3.9+
 - Kivy 2.3.0+
