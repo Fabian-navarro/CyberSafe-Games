@@ -24,3 +24,7 @@ is_good = true
 [[sentences]]
 text = "Giving your home address to an online stranger"
 is_good = false
+
+[[sentences]]
+text = "Checking that a website is secure before entering info"
+is_good = true
