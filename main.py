@@ -7,6 +7,9 @@ from sort_game import SortGameScreen
 from win_screen import WinScreen
 
 class CyberSafeApp(App):
+    title = "CyberSafe Challenges"
+    icon = "assets/icon.png" # Placeholder icon path
+    
     def build(self):
         sm = ScreenManager(transition=SlideTransition())
         sm.last_game_screen = 'menu'
