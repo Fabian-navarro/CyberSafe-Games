@@ -15,7 +15,7 @@ class MainMenuScreen(Screen, BackgroundMixin):
 
         title = Label(
             text="CyberSafe Challenges",
-            font_size=60,
+            font_size=56,
             bold=True,
             color=palette.GREEN,
             size_hint=(1, 0.3)
