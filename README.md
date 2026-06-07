@@ -2,6 +2,12 @@
 
 A collection of educational games about cyber safety.
 
+## Project Goals
+
+- Raise awareness about online safety among young users.
+- Provide a safe environment to practice online interactions.
+- Encourage critical thinking when dealing with online messages.
+
 ## Features
 
 - **Chat Game:** Learn safe communication by helping your friend navigate online chats.
