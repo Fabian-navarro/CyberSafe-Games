@@ -24,3 +24,7 @@ items = ["Parents", "Teachers", "Police"]
 [[categories]]
 name = "Web Threats"
 items = ["Virus", "Scam", "Bully"]
+
+[[categories]]
+name = "Safe Habits"
+items = ["Logout", "Update", "Backup"]
