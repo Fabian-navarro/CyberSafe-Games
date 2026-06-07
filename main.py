@@ -9,6 +9,7 @@ from win_screen import WinScreen
 class CyberSafeApp(App):
     title = "CyberSafe Challenges"
     icon = "assets/icon.png" # Placeholder icon path
+    version = "0.0.1-dev"
     
     def build(self):
         sm = ScreenManager(transition=SlideTransition())
