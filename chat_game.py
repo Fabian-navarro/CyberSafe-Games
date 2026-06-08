@@ -58,6 +58,9 @@ class ResponseButton(Button):
         self.color = palette.WHITE
         self.size_hint_y = None
         self.height = 50
+        self.padding = [15, 10]
+        self.halign = 'center'
+        self.valign = 'middle'
         self.is_wrong = False
 
         with self.canvas.before:
@@ -65,6 +68,14 @@ class ResponseButton(Button):
             self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[12])
         self.bind(pos=self._update_rect, size=self._update_rect)
         self.bind(state=self._update_appearance)
+        self.bind(width=self._update_text_size, texture_size=self._update_height)
+
+    def _update_text_size(self, instance, value):
+        self.text_size = (value - 30, None)
+
+    def _update_height(self, instance, value):
+        if value[1] > 0:
+            self.height = max(50, value[1] + 20)
 
     def set_wrong(self):
         self.is_wrong = True
