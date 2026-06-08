@@ -55,7 +55,7 @@ class ResponseButton(Button):
         super().__init__(**kwargs)
         self.background_normal = ''
         self.background_color = palette.BUTTON_BG
-        self.color = palette.TEXT
+        self.color = palette.WHITE
         self.size_hint_y = None
         self.height = 50
         self.is_wrong = False
