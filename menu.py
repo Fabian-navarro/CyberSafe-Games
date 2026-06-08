@@ -41,7 +41,7 @@ class MainMenuScreen(Screen, BackgroundMixin):
             background_color=palette.BUTTON_BG,
             font_size=30,
             bold=True,
-            color=palette.TEXT
+            color=palette.WHITE
         )
         btn.bind(state=self._update_btn_color)
         btn.bind(on_release=lambda x: self.change_screen(screen_name))
