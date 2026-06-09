@@ -20,15 +20,16 @@ class ChatMessage(BoxLayout):
         if align == 'right':
             self.add_widget(BoxLayout()) # Spacer
 
+        max_text_width = Window.width * 0.7 - 40
         self.bubble = Label(
             text=text,
             size_hint=(None, None),
             padding=[20, 15],
             color=palette.WHITE,
             valign='middle',
-            halign='left'
+            halign='left',
+            text_size=(max_text_width, None)
         )
-        self.bubble.bind(width=lambda s, w: s.setter('text_size')(s, (w, None)))
         self.bubble.bind(texture_size=self._update_size)
 
         with self.bubble.canvas.before:
@@ -42,8 +43,9 @@ class ChatMessage(BoxLayout):
             self.add_widget(BoxLayout()) # Spacer
 
     def _update_size(self, instance, value):
-        instance.width = min(Window.width * 0.7, value[0] + 30)
-        instance.height = value[1] + 24
+        max_bubble_width = Window.width * 0.7
+        instance.width = min(max_bubble_width, value[0] + 40)
+        instance.height = value[1] + 30
         self.height = instance.height + self.padding[3]
 
     def _update_rect(self, instance, value):
