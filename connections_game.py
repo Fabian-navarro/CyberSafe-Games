@@ -106,7 +106,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             self.matched_container.add_widget(group)
             self.rebuild_grid()
             
-            if len(self.matched_categories) == 3:
+            if len(self.matched_categories) == len(self.config['categories']):
                 Clock.schedule_once(lambda dt: self.go_to_win(), 1)
             else:
                 self.clickable = True
