@@ -131,8 +131,11 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
                 background_normal='',
                 background_color=palette.LIGHT_GREY,
                 color=palette.TEXT,
-                font_size=20
+                font_size=18,
+                halign='center',
+                valign='middle'
             )
+            btn.bind(width=lambda s, w: s.setter('text_size')(s, (w - 10, None)))
             btn.bind(on_release=lambda x, idx=i: self.handle_click(idx, x))
             self.grid.add_widget(btn)
 
