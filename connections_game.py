@@ -15,12 +15,31 @@ class MatchedGroup(BoxLayout, BackgroundMixin):
         super().__init__(**kwargs)
         self.orientation = 'vertical'
         self.size_hint_y = None
-        self.height = 100
-        self.padding = 10
+        self.height = 90
+        self.padding = [15, 10]
         self.set_background(color)
 
-        cat_label = Label(text=category_name, font_size=18, color=palette.WHITE)
-        items_label = Label(text=items_text, font_size=20, color=palette.WHITE)
+        cat_label = Label(
+            text=category_name.upper(),
+            font_size=16,
+            bold=True,
+            color=palette.WHITE,
+            halign='center',
+            valign='middle',
+            size_hint_y=0.4
+        )
+        cat_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
+
+        items_label = Label(
+            text=items_text,
+            font_size=18,
+            color=palette.WHITE,
+            halign='center',
+            valign='middle',
+            size_hint_y=0.6
+        )
+        items_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
+
         self.add_widget(cat_label)
         self.add_widget(items_label)
 
