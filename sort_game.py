@@ -158,7 +158,7 @@ class SortGameScreen(Screen, BackgroundMixin):
     def handle_correct_drop(self, zone):
         self.dragging_widget.original_btn.parent.remove_widget(self.dragging_widget.original_btn)
         new_label = Label(text=self.dragging_widget.text, size_hint_y=None, height=40, color=palette.WHITE)
-        zone.add_widget(new_label)
+        zone.items_list.add_widget(new_label)
         self.feedback_label.text = "Correct!"
         self.feedback_label.color = palette.GREEN
         self.count -= 1
