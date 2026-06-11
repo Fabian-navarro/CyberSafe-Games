@@ -63,17 +63,24 @@ class SortGameScreen(Screen, BackgroundMixin):
         self.reset_game()
 
     def reset_game(self):
+        self.good_zone.items_list.clear_widgets()
+        self.bad_zone.items_list.clear_widgets()
         self.sentence_container.clear_widgets()
         self.count = len(self.sentences_data)
         for item in self.sentences_data:
             btn = Button(
                 text=item['text'],
                 size_hint_y=None,
-                height=50,
+                height=55,
+                padding=[10, 5],
+                halign='center',
+                valign='middle',
+                font_size=15,
                 background_normal='',
                 background_color=palette.GREY,
                 color=palette.WHITE
             )
+            btn.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
             btn.is_good = item['is_good']
             btn.bind(on_touch_down=self.on_sentence_touch_down)
             self.sentence_container.add_widget(btn)
