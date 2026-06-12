@@ -26,11 +26,11 @@ class WinScreen(Screen, BackgroundMixin):
         )
         
         with self.content_box.canvas.before:
-            Color(*palette.WHITE)
+            self.bg_color = Color(*palette.WHITE)
             self.bg_rect = RoundedRectangle(pos=self.content_box.pos, size=self.content_box.size, radius=[20])
-            Color(*palette.LIGHT_GREY)
+            self.border_color = Color(*palette.LIGHT_GREY)
             self.border = Line(rounded_rectangle=(self.content_box.x, self.content_box.y, self.content_box.width, self.content_box.height, 20), width=2)
-        self.content_box.bind(pos=self._update_rect, size=self._update_rect)
+        self.content_box.bind(pos=self._update_rect, size=self._update_rect, opacity=self._update_opacity)
 
         title = Label(text="CHAMPION!", font_size=64, color=palette.GREEN, bold=True)
         subtitle = Label(text="You've mastered this CyberSafe Challenge!", font_size=24, color=palette.TEXT)
@@ -66,8 +66,13 @@ class WinScreen(Screen, BackgroundMixin):
 
     def on_enter(self):
         self.content_box.opacity = 0
+        self._update_opacity(self.content_box, 0)
         anim = Animation(opacity=1, duration=1)
         anim.start(self.content_box)
+
+    def _update_opacity(self, instance, value):
+        self.bg_color.a = value
+        self.border_color.a = value
 
     def go_to_menu(self, instance):
         self.manager.current = 'menu'
