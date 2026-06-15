@@ -54,20 +54,31 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             palette.NORD_BLUE, palette.RED, palette.CYAN
         ]
 
-        self.layout = BoxLayout(orientation='vertical', padding=20, spacing=10)
+        self.layout = BoxLayout(orientation='vertical', padding=20, spacing=20)
         
         title = Label(text="Connections: Group safety items in 3s", font_size=28, color=palette.TEXT, size_hint_y=None, height=50)
         self.layout.add_widget(title)
 
-        self.matched_scroll = ScrollView(size_hint_y=None, height=220)
-        self.matched_container = BoxLayout(orientation='vertical', spacing=10, size_hint_y=None)
+        # Centered board layout container
+        self.board = BoxLayout(
+            orientation='vertical',
+            spacing=15,
+            size_hint=(None, None),
+            width=600,
+            pos_hint={'center_x': 0.5}
+        )
+        self.board.bind(minimum_height=self.board.setter('height'))
+
+        self.matched_container = BoxLayout(orientation='vertical', spacing=15, size_hint_y=None)
         self.matched_container.bind(minimum_height=self.matched_container.setter('height'))
-        self.matched_scroll.add_widget(self.matched_container)
 
-        self.grid = GridLayout(cols=3, spacing=15, size_hint=(None, None), size=(600, 400), pos_hint={'center_x': 0.5})
+        self.grid = GridLayout(cols=3, spacing=15, size_hint=(1, None))
+        self.grid.bind(minimum_height=self.grid.setter('height'))
 
-        self.layout.add_widget(self.matched_scroll)
-        self.layout.add_widget(self.grid)
+        self.board.add_widget(self.matched_container)
+        self.board.add_widget(self.grid)
+
+        self.layout.add_widget(self.board)
         self.add_widget(self.layout)
 
         self.selected = []
@@ -157,7 +168,9 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
                 color=palette.TEXT,
                 font_size=18,
                 halign='center',
-                valign='middle'
+                valign='middle',
+                size_hint_y=None,
+                height=90
             )
             btn.bind(width=lambda s, w: s.setter('text_size')(s, (w - 10, None)))
             btn.bind(on_release=lambda x, idx=i: self.handle_click(idx, x))
