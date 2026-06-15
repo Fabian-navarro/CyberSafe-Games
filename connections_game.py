@@ -86,7 +86,12 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         self.matched_container.clear_widgets()
         self.items = []
         
-        for cat_idx, cat in enumerate(self.config['categories']):
+        all_categories = self.config.get('categories', [])
+        # Select 3 categories randomly to create a 3x3 grid of 9 items
+        num_categories = min(3, len(all_categories))
+        active_categories = random.sample(all_categories, num_categories) if all_categories else []
+        
+        for cat_idx, cat in enumerate(active_categories):
             for item_text in cat['items']:
                 self.items.append({'text': item_text, 'category': cat_idx, 'cat_name': cat['name']})
 
@@ -125,7 +130,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             self.matched_container.add_widget(group)
             self.rebuild_grid()
             
-            if len(self.matched_categories) == len(self.config['categories']):
+            if len(self.matched_categories) == 3:
                 Clock.schedule_once(lambda dt: self.go_to_win(), 1)
             else:
                 self.clickable = True
