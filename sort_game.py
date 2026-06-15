@@ -4,6 +4,7 @@ from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.graphics import Color, Rectangle, Line
 from kivy.clock import Clock
+from kivy.core.window import Window
 from utils import load_toml, BackgroundMixin
 import palette
 
