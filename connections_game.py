@@ -8,6 +8,7 @@ from kivy.uix.label import Label
 from kivy.graphics import Color, Rectangle
 from kivy.clock import Clock
 from utils import load_toml, BackgroundMixin
+from win_screen import WinPopup
 import palette
 
 class MatchedGroup(BoxLayout, BackgroundMixin):
@@ -177,5 +178,4 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
             self.grid.add_widget(btn)
 
     def go_to_win(self):
-        self.manager.last_game_screen = 'connections_game'
-        self.manager.current = 'win_screen'
+        WinPopup(self).open()

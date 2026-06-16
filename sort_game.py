@@ -6,6 +6,7 @@ from kivy.graphics import Color, Rectangle, Line
 from kivy.clock import Clock
 from kivy.core.window import Window
 from utils import load_toml, BackgroundMixin
+from win_screen import WinPopup
 import palette
 
 class DropZone(BoxLayout, BackgroundMixin):
@@ -188,5 +189,4 @@ class SortGameScreen(Screen, BackgroundMixin):
         self.feedback_label.color = palette.RED
 
     def go_to_win(self):
-        self.manager.last_game_screen = 'sort_game'
-        self.manager.current = 'win_screen'
+        WinPopup(self).open()

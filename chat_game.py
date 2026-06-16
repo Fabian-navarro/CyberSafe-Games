@@ -8,6 +8,7 @@ from kivy.core.window import Window
 from kivy.clock import Clock
 from kivy.properties import NumericProperty
 from utils import load_toml, BackgroundMixin
+from win_screen import WinPopup
 import palette
 
 class ChatMessage(BoxLayout):
@@ -210,8 +211,7 @@ class ChatGameScreen(Screen, BackgroundMixin):
         self.comp_bg.size = instance.size
 
     def go_to_win(self):
-        self.manager.last_game_screen = 'chat_game'
-        self.manager.current = 'win_screen'
+        WinPopup(self).open()
 
     def update_header_bg(self, instance, value):
         self.header_bg.pos = instance.pos

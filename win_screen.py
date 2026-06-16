@@ -1,4 +1,5 @@
 from kivy.uix.screenmanager import Screen
+from kivy.uix.modalview import ModalView
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
@@ -8,8 +9,89 @@ from kivy.animation import Animation
 from utils import BackgroundMixin
 import palette
 
+class WinPopup(ModalView):
+    """A modal popup shown on top of the game when completed."""
+    def __init__(self, game_screen, **kwargs):
+        super().__init__(
+            size_hint=(0.65, 0.45),
+            auto_dismiss=False,
+            background_color=(0, 0, 0, 0.5),
+            **kwargs
+        )
+        self.game_screen = game_screen
+
+        self.content_box = BoxLayout(
+            orientation='vertical',
+            padding=[30, 25, 30, 25],
+            spacing=20
+        )
+        
+        with self.content_box.canvas.before:
+            self.bg_color = Color(*palette.WHITE)
+            self.bg_rect = RoundedRectangle(pos=self.content_box.pos, size=self.content_box.size, radius=[20])
+            self.border_color = Color(*palette.LIGHT_GREY)
+            self.border = Line(rounded_rectangle=(self.content_box.x, self.content_box.y, self.content_box.width, self.content_box.height, 20), width=2)
+        self.content_box.bind(pos=self._update_rect, size=self._update_rect)
+
+        title = Label(text="CHAMPION!", font_size=48, color=palette.GREEN, bold=True, size_hint_y=0.35)
+        subtitle = Label(text="You've mastered this CyberSafe Challenge!", font_size=20, color=palette.TEXT, size_hint_y=0.3)
+        
+        self.content_box.add_widget(title)
+        self.content_box.add_widget(subtitle)
+
+        btn_layout = BoxLayout(orientation='horizontal', spacing=15, size_hint_y=0.35)
+        
+        play_again_btn = Button(
+            text="Play Again",
+            background_normal='',
+            background_color=palette.BUTTON_BG,
+            color=palette.WHITE,
+            font_size=18
+        )
+        play_again_btn.bind(on_release=self.play_again)
+
+        menu_btn = Button(
+            text="Main Menu",
+            background_normal='',
+            background_color=palette.GREY,
+            color=palette.WHITE,
+            font_size=18
+        )
+        menu_btn.bind(on_release=self.go_to_menu)
+        
+        btn_layout.add_widget(play_again_btn)
+        btn_layout.add_widget(menu_btn)
+        self.content_box.add_widget(btn_layout)
+
+        self.add_widget(self.content_box)
+
+    def on_open(self):
+        self.content_box.opacity = 0
+        self._update_opacity(self.content_box, 0)
+        anim = Animation(opacity=1, duration=0.4)
+        anim.start(self.content_box)
+
+    def _update_opacity(self, instance, value):
+        self.bg_color.a = value
+        self.border_color.a = value
+
+    def go_to_menu(self, instance):
+        self.dismiss()
+        if self.game_screen and self.game_screen.manager:
+            self.game_screen.manager.current = 'menu'
+
+    def play_again(self, instance):
+        self.dismiss()
+        if self.game_screen and hasattr(self.game_screen, 'reset_game'):
+            self.game_screen.reset_game()
+
+    def _update_rect(self, instance, value):
+        self.bg_rect.pos = instance.pos
+        self.bg_rect.size = instance.size
+        self.border.rounded_rectangle = (instance.x, instance.y, instance.width, instance.height, 20)
+
 class WinScreen(Screen, BackgroundMixin):
-    """Screen shown when a user completes a game successfully."""
+    """Fallback screen shown when a user completes a game successfully."""
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_background(palette.BACKGROUND)
