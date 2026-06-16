@@ -30,7 +30,7 @@ class WinPopup(ModalView):
             self.bg_color = Color(*palette.WHITE)
             self.bg_rect = RoundedRectangle(pos=self.content_box.pos, size=self.content_box.size, radius=[20])
             self.border_color = Color(*palette.LIGHT_GREY)
-            self.border = Line(rounded_rectangle=(self.content_box.x, self.content_box.y, self.content_box.width, self.content_box.height, 20), width=2)
+            self.border_line = Line(rounded_rectangle=(self.content_box.x, self.content_box.y, self.content_box.width, self.content_box.height, 20), width=2)
         self.content_box.bind(pos=self._update_rect, size=self._update_rect)
 
         title = Label(text="CHAMPION!", font_size=48, color=palette.GREEN, bold=True, size_hint_y=0.35)
@@ -88,7 +88,7 @@ class WinPopup(ModalView):
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
         self.bg_rect.size = instance.size
-        self.border.rounded_rectangle = (instance.x, instance.y, instance.width, instance.height, 20)
+        self.border_line.rounded_rectangle = (instance.x, instance.y, instance.width, instance.height, 20)
 
 class WinScreen(Screen, BackgroundMixin):
     """Fallback screen shown when a user completes a game successfully."""
@@ -111,7 +111,7 @@ class WinScreen(Screen, BackgroundMixin):
             self.bg_color = Color(*palette.WHITE)
             self.bg_rect = RoundedRectangle(pos=self.content_box.pos, size=self.content_box.size, radius=[20])
             self.border_color = Color(*palette.LIGHT_GREY)
-            self.border = Line(rounded_rectangle=(self.content_box.x, self.content_box.y, self.content_box.width, self.content_box.height, 20), width=2)
+            self.border_line = Line(rounded_rectangle=(self.content_box.x, self.content_box.y, self.content_box.width, self.content_box.height, 20), width=2)
         self.content_box.bind(pos=self._update_rect, size=self._update_rect, opacity=self._update_opacity)
 
         title = Label(text="CHAMPION!", font_size=64, color=palette.GREEN, bold=True)
@@ -165,4 +165,4 @@ class WinScreen(Screen, BackgroundMixin):
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
         self.bg_rect.size = instance.size
-        self.border.rounded_rectangle = (instance.x, instance.y, instance.width, instance.height, 20)
+        self.border_line.rounded_rectangle = (instance.x, instance.y, instance.width, instance.height, 20)

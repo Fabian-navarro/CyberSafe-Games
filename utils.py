@@ -33,8 +33,8 @@ class BackgroundMixin:
     def set_border(self, color: tuple, width: int = 2):
         with self.canvas.after:
             Color(*color)
-            self.border = Line(rectangle=(self.x, self.y, self.width, self.height), width=width)
+            self.border_line = Line(rectangle=(self.x, self.y, self.width, self.height), width=width)
         self.bind(pos=self.update_border, size=self.update_border)
 
     def update_border(self, instance, value):
-        self.border.rectangle = (instance.x, instance.y, instance.width, instance.height)
+        self.border_line.rectangle = (instance.x, instance.y, instance.width, instance.height)
