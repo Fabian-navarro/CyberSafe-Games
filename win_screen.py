@@ -6,7 +6,7 @@ from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.graphics import Color, RoundedRectangle, Line
 from kivy.animation import Animation
-from utils import BackgroundMixin
+from utils import BackgroundMixin, get_emoji_font
 import palette
 
 class WinPopup(ModalView):
@@ -38,6 +38,7 @@ class WinPopup(ModalView):
         title = Label(
             text="🏆 CHAMPION!",
             font_size=44,
+            font_name=get_emoji_font(),
             color=palette.GOLD,
             bold=True,
             size_hint_y=0.35,

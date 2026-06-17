@@ -13,6 +13,14 @@ def load_toml(filename: str) -> dict:
         return {}
 
 
+def get_emoji_font() -> str:
+    """Returns path to system emoji font if available (e.g. Segoe UI Emoji on Windows)."""
+    win_emoji_font = r'C:\Windows\Fonts\seguiemj.ttf'
+    if os.path.exists(win_emoji_font):
+        return win_emoji_font
+    return 'Roboto'
+
+
 def validate_schema(data: dict, required_keys: list) -> bool:
     """Checks if the data dictionary contains all required keys."""
     return all(key in data for key in required_keys)

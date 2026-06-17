@@ -7,7 +7,7 @@ from kivy.graphics import Color, RoundedRectangle, Rectangle
 from kivy.core.window import Window
 from kivy.clock import Clock
 from kivy.properties import NumericProperty
-from utils import load_toml, BackgroundMixin
+from utils import load_toml, BackgroundMixin, get_emoji_font
 from win_screen import WinPopup
 import palette
 
@@ -139,7 +139,7 @@ class ChatGameScreen(Screen, BackgroundMixin):
             self.avatar_bg = RoundedRectangle(pos=avatar.pos, size=avatar.size, radius=[20])
         avatar.bind(pos=self.update_avatar_bg, size=self.update_avatar_bg)
         
-        icon = Label(text="👤", font_size=24)
+        icon = Label(text="👤", font_size=24, font_name=get_emoji_font())
         avatar.add_widget(icon)
 
         friend_name = Label(text="Best Friend", font_size=20, color=palette.BLACK, halign='left')
