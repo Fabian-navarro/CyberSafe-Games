@@ -15,7 +15,8 @@ class WinPopup(ModalView):
         super().__init__(
             size_hint=(0.65, 0.45),
             auto_dismiss=False,
-            background_color=(0, 0, 0, 0.5),
+            background='',
+            background_color=(0, 0, 0, 0.6),
             **kwargs
         )
         self.game_screen = game_screen
@@ -23,39 +24,61 @@ class WinPopup(ModalView):
         self.content_box = BoxLayout(
             orientation='vertical',
             padding=[30, 25, 30, 25],
-            spacing=20
+            spacing=20,
+            opacity=0
         )
         
         with self.content_box.canvas.before:
-            self.bg_color = Color(*palette.WHITE)
+            self.bg_color = Color(0.12, 0.16, 0.23, 0.95)
             self.bg_rect = RoundedRectangle(pos=self.content_box.pos, size=self.content_box.size, radius=[20])
-            self.border_color = Color(*palette.LIGHT_GREY)
-            self.border_line = Line(rounded_rectangle=(self.content_box.x, self.content_box.y, self.content_box.width, self.content_box.height, 20), width=2)
+            self.border_color = Color(*palette.GOLD)
+            self.border_line = Line(rounded_rectangle=(self.content_box.x, self.content_box.y, self.content_box.width, self.content_box.height, 20), width=2.5)
         self.content_box.bind(pos=self._update_rect, size=self._update_rect)
 
-        title = Label(text="CHAMPION!", font_size=48, color=palette.GREEN, bold=True, size_hint_y=0.35)
-        subtitle = Label(text="You've mastered this CyberSafe Challenge!", font_size=20, color=palette.TEXT, size_hint_y=0.3)
+        title = Label(
+            text="🏆 CHAMPION!",
+            font_size=44,
+            color=palette.GOLD,
+            bold=True,
+            size_hint_y=0.35,
+            halign='center',
+            valign='middle'
+        )
+        title.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
+
+        subtitle = Label(
+            text="You've mastered this CyberSafe Challenge!",
+            font_size=20,
+            color=palette.WHITE,
+            bold=True,
+            size_hint_y=0.3,
+            halign='center',
+            valign='middle'
+        )
+        subtitle.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
         
         self.content_box.add_widget(title)
         self.content_box.add_widget(subtitle)
 
-        btn_layout = BoxLayout(orientation='horizontal', spacing=15, size_hint_y=0.35)
+        btn_layout = BoxLayout(orientation='horizontal', spacing=20, size_hint_y=0.35)
         
         play_again_btn = Button(
             text="Play Again",
             background_normal='',
-            background_color=palette.BUTTON_BG,
+            background_color=palette.VIBRANT_GREEN,
             color=palette.WHITE,
-            font_size=18
+            font_size=18,
+            bold=True
         )
         play_again_btn.bind(on_release=self.play_again)
 
         menu_btn = Button(
             text="Main Menu",
             background_normal='',
-            background_color=palette.GREY,
+            background_color=palette.BUTTON_BG,
             color=palette.WHITE,
-            font_size=18
+            font_size=18,
+            bold=True
         )
         menu_btn.bind(on_release=self.go_to_menu)
         
@@ -66,13 +89,12 @@ class WinPopup(ModalView):
         self.add_widget(self.content_box)
 
     def on_open(self):
-        self.content_box.opacity = 0
         self._update_opacity(self.content_box, 0)
         anim = Animation(opacity=1, duration=0.4)
         anim.start(self.content_box)
 
     def _update_opacity(self, instance, value):
-        self.bg_color.a = value
+        self.bg_color.a = value * 0.95
         self.border_color.a = value
 
     def go_to_menu(self, instance):
