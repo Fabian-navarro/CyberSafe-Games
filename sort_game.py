@@ -1,3 +1,4 @@
+import random
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
@@ -68,8 +69,12 @@ class SortGameScreen(Screen, BackgroundMixin):
         self.good_zone.items_list.clear_widgets()
         self.bad_zone.items_list.clear_widgets()
         self.sentence_container.clear_widgets()
-        self.count = len(self.sentences_data)
-        for item in self.sentences_data:
+        
+        sentences = list(self.sentences_data)
+        random.shuffle(sentences)
+        
+        self.count = len(sentences)
+        for item in sentences:
             btn = Button(
                 text=item['text'],
                 size_hint_y=None,
