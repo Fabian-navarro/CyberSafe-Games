@@ -9,6 +9,7 @@ responses = [
     "I don't know, maybe ask your parents?"
 ]
 correct_response_id = 1
+explanation = "Real system admins will never ask for your password via direct message."
 
 [[conversations]]
 friend_message = "Good call. Now someone named 'LuckyWinner' sent me a link saying I won a free iPhone. Should I click it?"
@@ -18,6 +19,7 @@ responses = [
     "Click it but don't enter any info."
 ]
 correct_response_id = 0
+explanation = "Unsolicited prize links are common phishing scams trying to steal your account or install malware."
 
 [[conversations]]
 friend_message = "Someone in the game lobby is asking for my real name and which school I go to. Is it okay to tell them?"
@@ -27,6 +29,7 @@ responses = [
     "Just give them a fake name."
 ]
 correct_response_id = 1
+explanation = "Personal details like your full name and school can be used by online strangers to track you."
 
 [[conversations]]
 friend_message = "What about sharing a photo of myself? They said it's just for their friend list."
@@ -36,6 +39,7 @@ responses = [
     "Only if it's a cool photo!"
 ]
 correct_response_id = 0
+explanation = "Photos shared online can be saved, copied, or reshared by anyone without your permission."
 
 [[conversations]]
 friend_message = "You're right. I should be more careful. Thanks for the help!"
@@ -45,3 +49,4 @@ responses = [
     "Be careful with those links!"
 ]
 correct_response_id = 0
+explanation = "Always encourage friends to practice cyber safety habits online!"

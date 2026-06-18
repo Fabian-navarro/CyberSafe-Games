@@ -4,27 +4,34 @@
 [[sentences]]
 text = "Using a strong password with symbols"
 is_good = true
+explanation = "Complex passwords with symbols prevent unauthorized access to your account."
 
 [[sentences]]
 text = "Sharing your password with your best friend"
 is_good = false
+explanation = "Even best friends shouldn't know your passwords to keep accounts fully secure."
 
 [[sentences]]
 text = "Blocking someone who is being mean"
 is_good = true
+explanation = "Blocking cyberbullies stops unwanted interaction and protects your peace of mind."
 
 [[sentences]]
 text = "Clicking on a pop-up that says you won a prize"
 is_good = false
+explanation = "Prize pop-ups often lead to phishing sites or malware downloads."
 
 [[sentences]]
 text = "Asking parents before downloading a new game"
 is_good = true
+explanation = "Parents can verify whether a downloadable app or game is safe and free of malware."
 
 [[sentences]]
 text = "Giving your home address to an online stranger"
 is_good = false
+explanation = "Sharing your physical address with strangers creates dangerous real-world safety risks."
 
 [[sentences]]
 text = "Checking that a website is secure before entering info"
 is_good = true
+explanation = "Secure websites (HTTPS) encrypt your sensitive information during transmission."

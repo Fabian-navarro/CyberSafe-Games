@@ -1,30 +1,37 @@
 # Connections Game Configuration
-# Each category must have exactly 3 items.
+# Each category must have exactly 3 items and an educational insight sentence.
 
 [[categories]]
 name = "Passwords"
 items = ["Strong", "Secret", "Unique"]
+insight = "Passwords: Strong, Secret, Unique — Always use numbers, symbols, and keep them secret!"
 
 [[categories]]
 name = "Personal Info"
 items = ["Address", "Phone", "Birthday"]
+insight = "Personal Info: Address, Phone, Birthday — Never share private details with strangers online."
 
 [[categories]]
 name = "Safety Actions"
 items = ["Block", "Report", "Ask"]
+insight = "Safety Actions: Block, Report, Ask — Block mean users and report suspicious activity to adults."
 
 [[categories]]
 name = "Safe Places"
 items = ["School", "Home", "Library"]
+insight = "Safe Places: School, Home, Library — Use trusted Wi-Fi networks in safe environments."
 
 [[categories]]
 name = "Trusted People"
 items = ["Parents", "Teachers", "Police"]
+insight = "Trusted People: Parents, Teachers, Police — Always turn to trusted adults when facing online issues."
 
 [[categories]]
 name = "Web Threats"
 items = ["Virus", "Scam", "Bully"]
+insight = "Web Threats: Virus, Scam, Bully — Recognize digital dangers and avoid unknown downloads."
 
 [[categories]]
 name = "Safe Habits"
 items = ["Logout", "Update", "Backup"]
+insight = "Safe Habits: Logout, Update, Backup — Log out of public devices and keep software updated."
