@@ -11,6 +11,56 @@ from utils import load_toml, BackgroundMixin, get_emoji_font
 from win_screen import WinPopup
 import palette
 
+class TypingIndicator(BoxLayout):
+    """An animated bubble showing 'Best Friend is typing . . .'"""
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = 'horizontal'
+        self.size_hint_y = None
+        self.height = 45
+        self.padding = [0, 0, 0, 10]
+
+        self.label = Label(
+            text="Best Friend is typing .",
+            size_hint=(None, None),
+            padding=[18, 10],
+            color=palette.WHITE,
+            valign='middle',
+            halign='left',
+            font_size=15,
+            italic=True
+        )
+        self.label.bind(texture_size=self._update_size)
+
+        with self.label.canvas.before:
+            Color(*palette.BLUE[:3], 0.8)
+            self.bg_rect = RoundedRectangle(pos=self.label.pos, size=self.label.size, radius=[18])
+        self.label.bind(pos=self._update_rect, size=self._update_rect)
+
+        self.add_widget(self.label)
+        self.add_widget(BoxLayout()) # Spacer
+
+        self.dot_count = 1
+        self.anim_event = Clock.schedule_interval(self._animate_dots, 0.35)
+
+    def _animate_dots(self, dt):
+        self.dot_count = (self.dot_count % 3) + 1
+        dots = " ." * self.dot_count
+        self.label.text = f"Best Friend is typing{dots}"
+
+    def stop_anim(self):
+        if hasattr(self, 'anim_event') and self.anim_event:
+            self.anim_event.cancel()
+
+    def _update_size(self, instance, value):
+        instance.width = value[0] + 30
+        instance.height = value[1] + 20
+        self.height = instance.height + self.padding[3]
+
+    def _update_rect(self, instance, value):
+        self.bg_rect.pos = instance.pos
+        self.bg_rect.size = instance.size
+
 class ChatMessage(BoxLayout):
     def __init__(self, text, color, align, **kwargs):
         super().__init__(**kwargs)
@@ -180,16 +230,45 @@ class ChatGameScreen(Screen, BackgroundMixin):
         """Processes the player's response and advances the game state."""
         node = self.conversation[self.stage]
         if idx == node['correct_response_id']:
+            if hasattr(self, 'feedback_box') and self.feedback_box in self.responses_container.children:
+                self.responses_container.remove_widget(self.feedback_box)
             self.spawn_player_message(node['responses'][idx])
             self.stage += 1
             if self.stage < len(self.conversation):
-                # Small delay for friend's reply to feel natural
-                Clock.schedule_once(lambda dt: self.spawn_friend_message(self.conversation[self.stage]['friend_message']), 0.5)
+                self.spawn_friend_message(self.conversation[self.stage]['friend_message'])
                 self.update_responses()
             else:
                 self.show_completion()
         else:
             btn.set_wrong()
+            explanation = node.get('explanation', "That choice might be unsafe online!")
+            self.show_feedback_tip(explanation)
+
+    def show_feedback_tip(self, text):
+        if hasattr(self, 'feedback_box') and self.feedback_box in self.responses_container.children:
+            self.responses_container.remove_widget(self.feedback_box)
+
+        self.feedback_box = BoxLayout(orientation='vertical', size_hint=(1, None), height=55, padding=[12, 8])
+        with self.feedback_box.canvas.before:
+            Color(0.85, 0.25, 0.25, 1) # Red warning box
+            self.fb_bg = RoundedRectangle(pos=self.feedback_box.pos, size=self.feedback_box.size, radius=[10])
+        self.feedback_box.bind(pos=self._update_fb_rect, size=self._update_fb_rect)
+
+        lbl = Label(
+            text=f"💡 Why it's unsafe: {text}",
+            font_size=14,
+            bold=True,
+            color=palette.WHITE,
+            halign='center',
+            valign='middle'
+        )
+        lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
+        self.feedback_box.add_widget(lbl)
+        self.responses_container.add_widget(self.feedback_box)
+
+    def _update_fb_rect(self, instance, value):
+        self.fb_bg.pos = instance.pos
+        self.fb_bg.size = instance.size
 
     def show_completion(self):
         self.responses_container.clear_widgets()
@@ -226,9 +305,19 @@ class ChatGameScreen(Screen, BackgroundMixin):
         self.responses_bg.size = instance.size
 
     def spawn_friend_message(self, text):
-        msg = ChatMessage(text=text, color=palette.BLUE, align='left')
-        self.messages_container.add_widget(msg)
-        Clock.schedule_once(self._scroll_to_bottom, 0.2)
+        indicator = TypingIndicator()
+        self.messages_container.add_widget(indicator)
+        Clock.schedule_once(self._scroll_to_bottom, 0.1)
+
+        def _reveal_msg(dt):
+            indicator.stop_anim()
+            if indicator in self.messages_container.children:
+                self.messages_container.remove_widget(indicator)
+            msg = ChatMessage(text=text, color=palette.BLUE, align='left')
+            self.messages_container.add_widget(msg)
+            Clock.schedule_once(self._scroll_to_bottom, 0.2)
+
+        Clock.schedule_once(_reveal_msg, 1.2)
 
     def spawn_player_message(self, text):
         msg = ChatMessage(text=text, color=palette.GREEN, align='right')
