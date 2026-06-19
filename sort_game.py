@@ -1,14 +1,74 @@
 import random
 from kivy.uix.screenmanager import Screen
+from kivy.uix.modalview import ModalView
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.button import Button
-from kivy.graphics import Color, Rectangle, Line
+from kivy.graphics import Color, RoundedRectangle, Rectangle, Line
 from kivy.clock import Clock
 from kivy.core.window import Window
 from utils import load_toml, BackgroundMixin
 from win_screen import WinPopup
 import palette
+
+class ItemExplanationPopup(ModalView):
+    """A popup showing educational explanation when a sorted item is tapped."""
+    def __init__(self, text, explanation, **kwargs):
+        super().__init__(
+            size_hint=(0.65, 0.42),
+            auto_dismiss=True,
+            background='',
+            background_color=(0, 0, 0, 0.6),
+            **kwargs
+        )
+        self.box = BoxLayout(orientation='vertical', padding=[25, 20], spacing=15)
+        with self.box.canvas.before:
+            Color(0.12, 0.16, 0.23, 0.95)
+            self.bg_rect = RoundedRectangle(pos=self.box.pos, size=self.box.size, radius=[16])
+            Color(*palette.CYAN)
+            self.border_line = Line(rounded_rectangle=(self.box.x, self.box.y, self.box.width, self.box.height, 16), width=2)
+        self.box.bind(pos=self._update_rect, size=self._update_rect)
+
+        title_lbl = Label(
+            text=f"“{text}”",
+            font_size=17,
+            bold=True,
+            color=palette.CYAN,
+            size_hint_y=0.3,
+            halign='center',
+            valign='middle'
+        )
+        title_lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
+
+        exp_lbl = Label(
+            text=f"💡 Safety Rule:\n{explanation}",
+            font_size=15,
+            color=palette.WHITE,
+            size_hint_y=0.5,
+            halign='center',
+            valign='middle'
+        )
+        exp_lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
+
+        close_lbl = Label(
+            text="Tap anywhere to close",
+            font_size=12,
+            italic=True,
+            color=palette.LIGHT_GREY,
+            size_hint_y=0.2,
+            halign='center',
+            valign='middle'
+        )
+
+        self.box.add_widget(title_lbl)
+        self.box.add_widget(exp_lbl)
+        self.box.add_widget(close_lbl)
+        self.add_widget(self.box)
+
+    def _update_rect(self, instance, value):
+        self.bg_rect.pos = instance.pos
+        self.bg_rect.size = instance.size
+        self.border_line.rounded_rectangle = (instance.x, instance.y, instance.width, instance.height, 16)
 
 class DropZone(BoxLayout, BackgroundMixin):
     def __init__(self, title, color, **kwargs):
@@ -27,6 +87,17 @@ class DropZone(BoxLayout, BackgroundMixin):
         
         self.items_list = BoxLayout(orientation='vertical', spacing=5)
         self.add_widget(self.items_list)
+
+    def set_hover(self, hover: bool):
+        if hasattr(self, 'border_line'):
+            if hover:
+                self.border_line.width = 5
+                if hasattr(self, 'border_color_instr'):
+                    self.border_color_instr.rgba = palette.GOLD
+            else:
+                self.border_line.width = 3
+                if hasattr(self, 'border_color_instr'):
+                    self.border_color_instr.rgba = palette.BLACK
 
 class SortGameScreen(Screen, BackgroundMixin):
     """A drag-and-drop game for sorting safety practices into zones."""
@@ -89,6 +160,7 @@ class SortGameScreen(Screen, BackgroundMixin):
             )
             btn.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
             btn.is_good = item['is_good']
+            btn.explanation = item.get('explanation', "Always follow cyber safety best practices!")
             btn.bind(on_touch_down=self.on_sentence_touch_down)
             self.sentence_container.add_widget(btn)
 
@@ -111,6 +183,7 @@ class SortGameScreen(Screen, BackgroundMixin):
                 color=palette.WHITE
             )
             self.dragging_widget.is_good = instance.is_good
+            self.dragging_widget.explanation = getattr(instance, 'explanation', "")
             self.dragging_widget.original_btn = instance
             instance.opacity = 0
             self.add_widget(self.dragging_widget)
@@ -129,16 +202,24 @@ class SortGameScreen(Screen, BackgroundMixin):
             
             self.dragging_widget.pos = (new_x, new_y)
             
-            # Visual feedback for zones
+            # Visual feedback & glowing hover border for zones
             if self.good_zone.collide_point(*touch.pos):
                 self.good_zone.bg_color.rgba = (*palette.GREEN[:3], 0.7)
+                self.good_zone.set_hover(True)
+                self.bad_zone.set_hover(False)
             else:
                 self.good_zone.bg_color.rgba = palette.GREEN
+                self.good_zone.set_hover(False)
 
             if self.bad_zone.collide_point(*touch.pos):
                 self.bad_zone.bg_color.rgba = (*palette.RED[:3], 0.7)
+                self.bad_zone.set_hover(True)
+                if not self.good_zone.collide_point(*touch.pos):
+                    self.good_zone.set_hover(False)
             else:
                 self.bad_zone.bg_color.rgba = palette.RED
+                if not self.good_zone.collide_point(*touch.pos):
+                    self.bad_zone.set_hover(False)
 
             return True
         return super().on_touch_move(touch)
@@ -147,9 +228,11 @@ class SortGameScreen(Screen, BackgroundMixin):
         if touch.grab_current is self and self.dragging_widget:
             touch.ungrab(self)
             
-            # Reset zone colors
+            # Reset zone colors and hover borders
             self.good_zone.bg_color.rgba = palette.GREEN
             self.bad_zone.bg_color.rgba = palette.RED
+            self.good_zone.set_hover(False)
+            self.bad_zone.set_hover(False)
 
             if self.good_zone.collide_point(*touch.pos):
                 if self.dragging_widget.is_good:
@@ -170,19 +253,28 @@ class SortGameScreen(Screen, BackgroundMixin):
         return super().on_touch_up(touch)
 
     def handle_correct_drop(self, zone):
-        self.dragging_widget.original_btn.parent.remove_widget(self.dragging_widget.original_btn)
-        new_label = Label(
-            text=self.dragging_widget.text,
+        original_btn = self.dragging_widget.original_btn
+        explanation = getattr(self.dragging_widget, 'explanation', "Follow online safety best practices!")
+        text = self.dragging_widget.text
+
+        original_btn.parent.remove_widget(original_btn)
+
+        new_btn = Button(
+            text=text,
             size_hint_y=None,
-            height=45,
-            font_size=14,
+            height=50,
+            font_size=13,
             halign='center',
             valign='middle',
+            background_normal='',
+            background_color=(0, 0, 0, 0.2),
             color=palette.WHITE
         )
-        new_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
-        zone.items_list.add_widget(new_label)
-        self.feedback_label.text = "Correct!"
+        new_btn.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
+        new_btn.bind(on_release=lambda x: ItemExplanationPopup(text, explanation).open())
+
+        zone.items_list.add_widget(new_btn)
+        self.feedback_label.text = "Correct! (Tap item for tip)"
         self.feedback_label.color = palette.GREEN
         self.count -= 1
         if self.count == 0:
