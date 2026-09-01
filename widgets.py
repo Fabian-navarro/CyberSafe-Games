@@ -173,3 +173,179 @@ class Card(BoxLayout):
         self._bg.pos = self.pos
         self._bg.size = self.size
         self._bg.radius = [r]
+
+
+# ---------------------------------------------------------------------------
+# Buttons
+# ---------------------------------------------------------------------------
+class CandyButton(ButtonBehavior, Label):
+    """Chunky 3D button that visibly presses down when tapped.
+
+    Use ``caption`` for the text and optionally ``icon`` for an emoji shown
+    before it. ``grow=True`` lets the button grow taller for long, wrapped text.
+    """
+    caption = StringProperty('')
+    icon = StringProperty('')
+    face_color = ListProperty(palette.BLUE)
+    depth = NumericProperty(dp(6))
+    radius = NumericProperty(dp(18))
+    pad_x = NumericProperty(dp(18))
+    pad_y = NumericProperty(dp(10))
+    grow = BooleanProperty(False)
+    min_height = NumericProperty(dp(56))
+    gloss = BooleanProperty(True)
+
+    def __init__(self, **kwargs):
+        if 'text' in kwargs:
+            kwargs['caption'] = kwargs.pop('text')
+        kwargs.setdefault('font_name', DISPLAY_FONT)
+        kwargs.setdefault('font_size', sp(22))
+        kwargs.setdefault('color', palette.WHITE)
+        kwargs.setdefault('halign', 'center')
+        kwargs.setdefault('valign', 'middle')
+        kwargs.setdefault('markup', True)
+        kwargs.setdefault('disabled_color', palette.STONE)
+        super().__init__(**kwargs)
+
+        with self.canvas.before:
+            self._base_color = Color()
+            self._base = RoundedRectangle()
+            self._face_color = Color()
+            self._face = RoundedRectangle()
+            self._gloss_color = Color(1, 1, 1, 0.16)
+            self._gloss = RoundedRectangle()
+
+        self.bind(pos=self._redraw, size=self._redraw, state=self._redraw,
+                  face_color=self._redraw, depth=self._redraw,
+                  disabled=self._redraw, radius=self._redraw)
+        self.bind(caption=self._compose, icon=self._compose)
+        self.bind(width=self._update_text_size, grow=self._update_text_size,
+                  texture_size=self._update_height)
+        self._compose()
+        self._update_text_size()
+        self._redraw()
+
+    @property
+    def is_down(self) -> bool:
+        return self.state == 'down' and not self.disabled
+
+    def _compose(self, *_):
+        parts = []
+        if self.icon:
+            parts.append(icon_markup(self.icon))
+        if self.caption:
+            parts.append(escape_markup(self.caption))
+        self.text = '  '.join(parts)
+
+    def _update_text_size(self, *_):
+        self.text_size = (max(self.width - 2 * self.pad_x, 1), None)
+
+    def _update_height(self, *_):
+        if self.grow:
+            self.height = max(self.min_height, self.texture_size[1])
+
+    def _redraw(self, *_):
+        d = self.depth
+        # Shift the text with the button face so it moves when pressed.
+        if self.is_down:
+            self.padding = [self.pad_x, self.pad_y + d * 0.75,
+                            self.pad_x, self.pad_y + d * 0.25]
+            face_y = self.y + d * 0.25
+        else:
+            self.padding = [self.pad_x, self.pad_y, self.pad_x, self.pad_y + d]
+            face_y = self.y + d
+
+        face = palette.MIST if self.disabled else self.face_color
+        face_h = max(self.height - d, 0)
+        r = min(self.radius, face_h / 2, self.width / 2)
+
+        self._base_color.rgba = palette.shade(face, 0.72)
+        self._base.pos = self.pos
+        self._base.size = (self.width, face_h)
+        self._base.radius = [r]
+
+        self._face_color.rgba = palette.shade(face, 1.08) if self.is_down else face
+        self._face.pos = (self.x, face_y)
+        self._face.size = (self.width, face_h)
+        self._face.radius = [r]
+
+        self._gloss_color.a = 0.16 if self.gloss and not self.disabled else 0
+        inset = min(r * 0.5, dp(10))
+        self._gloss.pos = (self.x + inset, face_y + face_h * 0.55)
+        self._gloss.size = (max(self.width - 2 * inset, 0), face_h * 0.36)
+        self._gloss.radius = [min(r, face_h * 0.18)]
+
+
+class IconButton(CandyButton):
+    """Round candy button that only shows an emoji icon."""
+
+    def __init__(self, **kwargs):
+        size = kwargs.pop('diameter', dp(54))
+        kwargs.setdefault('size_hint', (None, None))
+        kwargs.setdefault('size', (size, size))
+        kwargs.setdefault('font_size', sp(24))
+        kwargs.setdefault('depth', dp(4))
+        kwargs.setdefault('pad_x', 0)
+        kwargs.setdefault('pad_y', 0)
+        super().__init__(**kwargs)
+        self.radius = self.width / 2
+        self.bind(width=lambda *_: setattr(self, 'radius', self.width / 2))
+
+
+# ---------------------------------------------------------------------------
+# Images
+# ---------------------------------------------------------------------------
+class SmartImage(FloatLayout):
+    """Shows ``assets/images/<source>`` or a friendly emoji placeholder.
+
+    Placeholders let the game look complete before final artwork exists.
+    As soon as a PNG/JPG is saved at the expected path it is used instead.
+    """
+    source = StringProperty('')
+    icon = StringProperty('🖼️')
+    tile_color = ListProperty(palette.with_alpha(palette.WHITE, 0.35))
+    radius = NumericProperty(dp(20))
+    icon_ratio = NumericProperty(0.58)
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        with self.canvas.before:
+            self._tile_color = Color(*self.tile_color)
+            self._tile = RoundedRectangle()
+        self._icon_label = None
+        self._image = None
+        self.bind(pos=self._redraw, size=self._redraw, tile_color=self._redraw,
+                  radius=self._redraw)
+        self.bind(source=self._rebuild, icon=self._rebuild)
+        self._rebuild()
+
+    @property
+    def image_path(self) -> str:
+        return os.path.join(IMAGE_DIR, self.source) if self.source else ''
+
+    @property
+    def has_image(self) -> bool:
+        return bool(self.source) and os.path.exists(self.image_path)
+
+    def _rebuild(self, *_):
+        self.clear_widgets()
+        self._image = None
+        self._icon_label = None
+        if self.has_image:
+            self._image = Image(source=self.image_path, fit_mode='contain',
+                                size_hint=(1, 1), pos_hint={'x': 0, 'y': 0})
+            self.add_widget(self._image)
+        else:
+            self._icon_label = IconLabel(text=self.icon, size_hint=(1, 1),
+                                         pos_hint={'x': 0, 'y': 0})
+            self.add_widget(self._icon_label)
+        self._redraw()
+
+    def _redraw(self, *_):
+        show_tile = not self.has_image
+        self._tile_color.rgba = self.tile_color if show_tile else (0, 0, 0, 0)
+        self._tile.pos = self.pos
+        self._tile.size = self.size
+        self._tile.radius = [min(self.radius, self.width / 2, self.height / 2)]
+        if self._icon_label is not None:
+            self._icon_label.font_size = max(min(self.width, self.height) * self.icon_ratio, 1)
