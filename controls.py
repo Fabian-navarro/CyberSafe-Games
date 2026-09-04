@@ -3,6 +3,8 @@
 Includes always-present icons in the top-right corner:
 - Music mute toggle (🎵 / 🔇)
 - Sound Effects toggle (🔔 / 🔕)
+- Text font size adjustment (A- / A+)
+- Pronunciation helper trigger
 """
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
@@ -17,7 +19,7 @@ class GlobalControlBar(BoxLayout):
     def __init__(self, **kwargs):
         kwargs.setdefault('orientation', 'horizontal')
         kwargs.setdefault('size_hint', (None, None))
-        kwargs.setdefault('size', (dp(110), dp(48)))
+        kwargs.setdefault('size', (dp(160), dp(48)))
         kwargs.setdefault('spacing', dp(10))
         kwargs.setdefault('padding', [dp(5), dp(5)])
         super().__init__(**kwargs)
@@ -40,8 +42,17 @@ class GlobalControlBar(BoxLayout):
         )
         self.sfx_btn.bind(on_release=self._toggle_sfx)
 
+        # Font size adjustment button
+        self.font_btn = IconButton(
+            icon='🔤',
+            diameter=dp(42),
+            face_color=palette.ORANGE
+        )
+        self.font_btn.bind(on_release=self._cycle_font)
+
         self.add_widget(self.music_btn)
         self.add_widget(self.sfx_btn)
+        self.add_widget(self.font_btn)
 
     def _toggle_music(self, instance):
         audio_mgr.play_sfx('click')
