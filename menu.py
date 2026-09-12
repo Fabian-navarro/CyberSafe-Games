@@ -1,92 +1,103 @@
-from kivy.uix.screenmanager import Screen
-from kivy.uix.button import Button
-from kivy.uix.label import Label
-from kivy.uix.boxlayout import BoxLayout
-from utils import BackgroundMixin
-import palette
+"""Main Menu Screen for CyberSafe Challenges.
 
-class MainMenuScreen(Screen, BackgroundMixin):
+Features:
+- Playful gradient background
+- Floating global control bar (Music mute, SFX, Font size)
+- Chunky candy 3D action buttons
+- Fun mascots and game preview icons
+"""
+from kivy.uix.screenmanager import Screen
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.floatlayout import FloatLayout
+from kivy.metrics import dp, sp
+from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage
+from controls import GlobalControlBar
+from audio import audio_mgr
+import palette
+from theme import DISPLAY_FONT, BODY_FONT
+
+
+class MainMenuScreen(Screen, GradientBackground):
     """The entry point screen of the application where users select a game."""
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.set_background(palette.BACKGROUND)
-        
-        layout = BoxLayout(orientation='vertical', padding=40, spacing=30)
+        self.set_gradient(*palette.MENU_GRADIENT)
 
-        title = Label(
-            text="CyberSafe Challenges",
-            font_size=56,
-            bold=True,
-            color=palette.GREEN,
-            size_hint=(1, 0.3)
+        root = FloatLayout()
+
+        # Top Control Bar
+        self.control_bar = GlobalControlBar(
+            pos_hint={'right': 0.98, 'top': 0.96}
         )
-        layout.add_widget(title)
+        root.add_widget(self.control_bar)
 
-        btn_layout = BoxLayout(orientation='vertical', spacing=15, size_hint=(1, 0.7))
-        btn_layout.add_widget(self.create_button("Chat Game", "chat_game"))
-        btn_layout.add_widget(self.create_button("Connections Game", "connections_game"))
-        btn_layout.add_widget(self.create_button("Sort Game", "sort_game"))
-        btn_layout.add_widget(self.create_button("About", "about"))
-        
-        layout.add_widget(btn_layout)
-        self.add_widget(layout)
-
-    def create_button(self, text, screen_name):
-        btn = Button(
-            text=text,
+        # Center Card Container
+        center_card = Card(
+            orientation='vertical',
             size_hint=(None, None),
-            size=(300, 65),
-            pos_hint={'center_x': 0.5},
-            background_normal='',
-            background_color=palette.BUTTON_BG,
-            font_size=30,
-            bold=True,
-            color=palette.WHITE
+            size=(dp(680), dp(540)),
+            pos_hint={'center_x': 0.5, 'center_y': 0.48},
+            padding=[dp(35), dp(30)],
+            spacing=dp(20),
+            bg_color=(1, 1, 1, 0.95),
+            elevation=dp(12)
         )
-        btn.bind(state=self._update_btn_color)
+
+        # Title with Shield Mascot
+        title_box = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(80), spacing=dp(15))
+        shield_icon = SmartImage(icon='🛡️', size_hint=(None, None), size=(dp(75), dp(75)))
+        
+        title = TitleLabel(
+            text="CyberSafe Challenges",
+            font_size=sp(42),
+            color=palette.INK,
+            size_hint_y=None,
+            height=dp(70),
+            halign='left',
+            valign='middle'
+        )
+        title_box.add_widget(shield_icon)
+        title_box.add_widget(title)
+        center_card.add_widget(title_box)
+
+        # Game Selection Buttons
+        btn_layout = BoxLayout(orientation='vertical', spacing=dp(16), size_hint=(1, 1))
+        
+        btn_layout.add_widget(self.create_game_button("💬 Chat Safety Game", "chat_game", palette.BLUE))
+        btn_layout.add_widget(self.create_game_button("🧩 Connections Puzzle", "connections_game", palette.ORANGE))
+        btn_layout.add_widget(self.create_game_button("🎯 Sort the Practices", "sort_game", palette.GREEN))
+        btn_layout.add_widget(self.create_game_button("ℹ️ About the Project", "about", palette.PURPLE))
+        
+        center_card.add_widget(btn_layout)
+        root.add_widget(center_card)
+        self.add_widget(root)
+
+    def on_enter(self):
+        audio_mgr.play_music()
+
+    def create_game_button(self, caption, screen_name, face_color):
+        btn = CandyButton(
+            caption=caption,
+            face_color=face_color,
+            size_hint=(1, None),
+            height=dp(64),
+            font_size=sp(22)
+        )
         btn.bind(on_release=lambda x: self.change_screen(screen_name))
         return btn
 
-    def _update_btn_color(self, instance, value):
-        if value == 'down':
-            instance.background_color = palette.CYAN
-        else:
-            instance.background_color = palette.BUTTON_BG
-
     def change_screen(self, screen_name):
+        audio_mgr.play_sfx('click')
         self.manager.current = screen_name
 
-class AboutScreen(Screen, BackgroundMixin):
-    """Screen providing information about the project and its purpose."""
+
+class AboutScreen(Screen, GradientBackground):
+    """Placeholder — full implementation added in next commit."""
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.set_background(palette.BACKGROUND)
-        
-        layout = BoxLayout(orientation='vertical', padding=40, spacing=20)
-        
-        title = Label(text="About CyberSafe Games", font_size=40, color=palette.GREEN, bold=True)
-        content = Label(
-            text="Developed to help children learn about online safety\nthrough interactive mini-games.\n\nVersion 0.1.0",
-            font_size=20,
-            color=palette.TEXT,
-            halign='center'
-        )
-        
-        back_btn = Button(
-            text="Back to Menu",
-            size_hint=(None, None),
-            size=(200, 50),
-            pos_hint={'center_x': 0.5},
-            background_normal='',
-            background_color=palette.BUTTON_BG,
-            color=palette.WHITE
-        )
-        back_btn.bind(on_release=lambda x: self.change_screen('menu'))
-        
-        layout.add_widget(title)
-        layout.add_widget(content)
-        layout.add_widget(back_btn)
-        self.add_widget(layout)
+        self.set_gradient(*palette.ABOUT_GRADIENT)
 
     def change_screen(self, screen_name):
+        from audio import audio_mgr
+        audio_mgr.play_sfx('click')
         self.manager.current = screen_name
