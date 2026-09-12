@@ -92,12 +92,58 @@ class MainMenuScreen(Screen, GradientBackground):
 
 
 class AboutScreen(Screen, GradientBackground):
-    """Placeholder — full implementation added in next commit."""
+    """Screen providing information about the project and its purpose."""
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_gradient(*palette.ABOUT_GRADIENT)
 
+        root = FloatLayout()
+
+        # Top Control Bar
+        control_bar = GlobalControlBar(
+            pos_hint={'right': 0.98, 'top': 0.96}
+        )
+        root.add_widget(control_bar)
+
+        # Center Card
+        card = Card(
+            orientation='vertical',
+            size_hint=(None, None),
+            size=(dp(620), dp(440)),
+            pos_hint={'center_x': 0.5, 'center_y': 0.5},
+            padding=[dp(35), dp(30)],
+            spacing=dp(25),
+            bg_color=(1, 1, 1, 0.95),
+            elevation=dp(12)
+        )
+
+        title = TitleLabel(text="About CyberSafe Games", font_size=sp(36), color=palette.PURPLE)
+        
+        content = TitleLabel(
+            text="Developed to help 6th-grade students learn about\nonline safety through fun, interactive mini-games!\n\n🇨🇷 Diseñado para lecciones escolares en Costa Rica\nVersion 0.2.0",
+            font_name=BODY_FONT,
+            font_size=sp(18),
+            color=palette.INK,
+            halign='center',
+            valign='middle'
+        )
+        
+        back_btn = CandyButton(
+            caption="⬅️ Back to Menu",
+            face_color=palette.BLUE,
+            size_hint=(None, None),
+            size=(dp(220), dp(55)),
+            pos_hint={'center_x': 0.5}
+        )
+        back_btn.bind(on_release=lambda x: self.change_screen('menu'))
+        
+        card.add_widget(title)
+        card.add_widget(content)
+        card.add_widget(back_btn)
+        
+        root.add_widget(card)
+        self.add_widget(root)
+
     def change_screen(self, screen_name):
-        from audio import audio_mgr
         audio_mgr.play_sfx('click')
         self.manager.current = screen_name
