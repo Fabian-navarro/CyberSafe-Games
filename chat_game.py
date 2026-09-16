@@ -1,5 +1,6 @@
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
@@ -7,9 +8,16 @@ from kivy.graphics import Color, RoundedRectangle, Rectangle
 from kivy.core.window import Window
 from kivy.clock import Clock
 from kivy.properties import NumericProperty
-from utils import load_toml, BackgroundMixin, get_emoji_font
+from kivy.metrics import dp, sp
+from utils import load_toml, get_emoji_font
 from win_screen import WinPopup
+from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, IconButton
+from controls import GlobalControlBar
+from audio import audio_mgr
+from effects import punch_animation, shake_animation
 import palette
+from theme import BODY_FONT, DISPLAY_FONT, EMOJI_FONT
+
 
 class TypingIndicator(BoxLayout):
     """An animated bubble showing 'Best Friend is typing . . .'"""
@@ -17,24 +25,25 @@ class TypingIndicator(BoxLayout):
         super().__init__(**kwargs)
         self.orientation = 'horizontal'
         self.size_hint_y = None
-        self.height = 45
-        self.padding = [0, 0, 0, 10]
+        self.height = dp(48)
+        self.padding = [0, 0, 0, dp(10)]
 
         self.label = Label(
             text="Best Friend is typing .",
             size_hint=(None, None),
-            padding=[18, 10],
+            padding=[dp(18), dp(10)],
             color=palette.WHITE,
             valign='middle',
             halign='left',
-            font_size=15,
+            font_name=BODY_FONT,
+            font_size=sp(15),
             italic=True
         )
         self.label.bind(texture_size=self._update_size)
 
         with self.label.canvas.before:
-            Color(*palette.BLUE[:3], 0.8)
-            self.bg_rect = RoundedRectangle(pos=self.label.pos, size=self.label.size, radius=[18])
+            Color(*palette.BLUE[:3], 0.85)
+            self.bg_rect = RoundedRectangle(pos=self.label.pos, size=self.label.size, radius=[dp(18)])
         self.label.bind(pos=self._update_rect, size=self._update_rect)
 
         self.add_widget(self.label)
@@ -53,116 +62,110 @@ class TypingIndicator(BoxLayout):
             self.anim_event.cancel()
 
     def _update_size(self, instance, value):
-        instance.width = value[0] + 30
-        instance.height = value[1] + 20
+        instance.width = value[0] + dp(30)
+        instance.height = value[1] + dp(20)
         self.height = instance.height + self.padding[3]
 
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
         self.bg_rect.size = instance.size
+
 
 class ChatMessage(BoxLayout):
     def __init__(self, text, color, align, **kwargs):
         super().__init__(**kwargs)
         self.orientation = 'horizontal'
         self.size_hint_y = None
-        self.padding = [0, 0, 0, 12]
+        self.padding = [0, 0, 0, dp(12)]
+        self.spacing = dp(8)
+        self.raw_text = text
 
         if align == 'right':
             self.add_widget(BoxLayout()) # Spacer
 
-        max_text_width = Window.width * 0.7 - 40
+        # Pronunciation button for listening comprehension
+        self.voice_btn = IconButton(
+            icon='🔊',
+            diameter=dp(36),
+            face_color=palette.TEAL
+        )
+        self.voice_btn.bind(on_release=lambda x: audio_mgr.play_pronunciation(self.raw_text[:12]))
+
+        max_text_width = Window.width * 0.65 - dp(60)
         self.bubble = Label(
             text=text,
             size_hint=(None, None),
-            padding=[20, 15],
+            padding=[dp(20), dp(15)],
             color=palette.WHITE,
             valign='middle',
             halign='left',
+            font_name=BODY_FONT,
+            font_size=sp(16),
             text_size=(max_text_width, None)
         )
         self.bubble.bind(texture_size=self._update_size)
 
         with self.bubble.canvas.before:
             Color(*color)
-            self.bg_rect = RoundedRectangle(pos=self.bubble.pos, size=self.bubble.size, radius=[20])
+            self.bg_rect = RoundedRectangle(pos=self.bubble.pos, size=self.bubble.size, radius=[dp(20)])
         self.bubble.bind(pos=self._update_rect, size=self._update_rect)
 
-        self.add_widget(self.bubble)
-
         if align == 'left':
+            self.add_widget(self.bubble)
+            self.add_widget(self.voice_btn)
             self.add_widget(BoxLayout()) # Spacer
+        else:
+            self.add_widget(self.voice_btn)
+            self.add_widget(self.bubble)
 
     def _update_size(self, instance, value):
-        max_bubble_width = Window.width * 0.7
-        instance.width = min(max_bubble_width, value[0] + 40)
-        instance.height = value[1] + 30
+        max_bubble_width = Window.width * 0.65
+        instance.width = min(max_bubble_width, value[0] + dp(40))
+        instance.height = value[1] + dp(30)
         self.height = instance.height + self.padding[3]
 
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
         self.bg_rect.size = instance.size
 
-class ResponseButton(Button):
+
+class ResponseButton(CandyButton):
     def __init__(self, **kwargs):
+        kwargs.setdefault('face_color', palette.BLUE)
+        kwargs.setdefault('font_name', BODY_FONT)
+        kwargs.setdefault('font_size', sp(16))
+        kwargs.setdefault('grow', True)
         super().__init__(**kwargs)
-        self.background_normal = ''
-        self.background_color = palette.BUTTON_BG
-        self.color = palette.WHITE
-        self.size_hint_y = None
-        self.height = 50
-        self.padding = [15, 10]
-        self.halign = 'center'
-        self.valign = 'middle'
         self.is_wrong = False
-
-        with self.canvas.before:
-            self.bg_color_instr = Color(*palette.BUTTON_BG)
-            self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[12])
-        self.bind(pos=self._update_rect, size=self._update_rect)
-        self.bind(state=self._update_appearance)
-        self.bind(width=self._update_text_size, texture_size=self._update_height)
-
-    def _update_text_size(self, instance, value):
-        self.text_size = (value - 30, None)
-
-    def _update_height(self, instance, value):
-        if value[1] > 0:
-            self.height = max(50, value[1] + 20)
 
     def set_wrong(self):
         self.is_wrong = True
         self.disabled = True
-        self.background_color = (0.15, 0.15, 0.15, 1)
-        self.color = (0.5, 0.5, 0.5, 1)
-        self._update_appearance(self, self.state)
+        self.face_color = palette.GREY
+        shake_animation(self)
 
-    def _update_rect(self, instance, value):
-        self.bg_rect.pos = instance.pos
-        self.bg_rect.size = instance.size
 
-    def _update_appearance(self, instance, value):
-        if self.is_wrong:
-            color = (0.15, 0.15, 0.15, 1)
-        elif value == 'down':
-            color = palette.CYAN
-        else:
-            color = palette.BUTTON_BG
-        self.bg_color_instr.rgba = color
-
-class ChatGameScreen(Screen, BackgroundMixin):
+class ChatGameScreen(Screen, GradientBackground):
     stage = NumericProperty(0)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.set_background(palette.BACKGROUND)
+        self.set_gradient(*palette.CHAT_GRADIENT)
         self.conversation = load_toml('chat_game.toml').get('conversations', [])
 
-        self.layout = BoxLayout(orientation='vertical')
+        root = FloatLayout()
+
+        # Global Control Bar top right
+        self.control_bar = GlobalControlBar(
+            pos_hint={'right': 0.98, 'top': 0.98}
+        )
+        root.add_widget(self.control_bar)
+
+        self.layout = BoxLayout(orientation='vertical', padding=[dp(25), dp(15), dp(25), dp(15)], spacing=dp(10))
 
         self.setup_header()
 
-        self.messages_container = BoxLayout(orientation='vertical', padding=20, spacing=15, size_hint_y=None)
+        self.messages_container = BoxLayout(orientation='vertical', padding=dp(15), spacing=dp(12), size_hint_y=None)
         self.messages_container.bind(minimum_height=self.messages_container.setter('height'))
 
         self.scroll = ScrollView(size_hint=(1, 1))
@@ -174,37 +177,37 @@ class ChatGameScreen(Screen, BackgroundMixin):
         self.layout.add_widget(self.scroll)
         self.layout.add_widget(self.responses_container)
 
-        self.add_widget(self.layout)
+        root.add_widget(self.layout)
+        self.add_widget(root)
 
     def setup_header(self):
-        self.header = BoxLayout(orientation='horizontal', size_hint_y=None, height=60, padding=15, spacing=12)
-        with self.header.canvas.before:
-            Color(*palette.LIGHT_GREY)
-            self.header_bg = Rectangle(pos=self.header.pos, size=self.header.size)
-        self.header.bind(pos=self.update_header_bg, size=self.update_header_bg)
-
-        avatar = BoxLayout(size_hint=(None, None), size=(40, 40))
-        with avatar.canvas.before:
-            Color(*palette.GREY)
-            self.avatar_bg = RoundedRectangle(pos=avatar.pos, size=avatar.size, radius=[20])
-        avatar.bind(pos=self.update_avatar_bg, size=self.update_avatar_bg)
+        self.header = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(60), spacing=dp(12))
         
-        icon = Label(text="👤", font_size=24, font_name=get_emoji_font())
-        avatar.add_widget(icon)
+        back_btn = IconButton(icon='⬅️', diameter=dp(46), face_color=palette.PURPLE)
+        back_btn.bind(on_release=lambda x: self.go_back_to_menu())
+        self.header.add_widget(back_btn)
 
-        friend_name = Label(text="Best Friend", font_size=20, color=palette.BLACK, halign='left')
-        friend_name.bind(size=friend_name.setter('text_size'))
-
+        avatar = SmartImage(icon='🧒', size_hint=(None, None), size=(dp(48), dp(48)))
         self.header.add_widget(avatar)
+
+        friend_name = Label(
+            text="Best Friend (Online Safety Chat)",
+            font_name=DISPLAY_FONT,
+            font_size=sp(20),
+            color=palette.INK,
+            halign='left',
+            valign='middle'
+        )
+        friend_name.bind(size=friend_name.setter('text_size'))
         self.header.add_widget(friend_name)
 
+    def go_back_to_menu(self):
+        audio_mgr.play_sfx('click')
+        self.manager.current = 'menu'
+
     def setup_responses_area(self):
-        self.responses_container = BoxLayout(orientation='vertical', padding=15, spacing=10, size_hint_y=None)
+        self.responses_container = BoxLayout(orientation='vertical', padding=dp(10), spacing=dp(10), size_hint_y=None)
         self.responses_container.bind(minimum_height=self.responses_container.setter('height'))
-        with self.responses_container.canvas.before:
-            Color(*palette.LIGHT_GREY)
-            self.responses_bg = Rectangle(pos=self.responses_container.pos, size=self.responses_container.size)
-        self.responses_container.bind(pos=self.update_responses_bg, size=self.update_responses_bg)
 
     def on_enter(self):
         self.reset_game()
@@ -222,14 +225,15 @@ class ChatGameScreen(Screen, BackgroundMixin):
         if self.stage < len(self.conversation):
             node = self.conversation[self.stage]
             for idx, resp_text in enumerate(node['responses']):
-                btn = ResponseButton(text=resp_text)
+                btn = ResponseButton(caption=resp_text)
                 btn.bind(on_release=lambda x, i=idx: self.handle_response(i, x))
                 self.responses_container.add_widget(btn)
 
     def handle_response(self, idx, btn):
-        """Processes the player's response and advances the game state."""
         node = self.conversation[self.stage]
         if idx == node['correct_response_id']:
+            audio_mgr.play_sfx('correct')
+            punch_animation(btn)
             if hasattr(self, 'feedback_box') and self.feedback_box in self.responses_container.children:
                 self.responses_container.remove_widget(self.feedback_box)
             self.spawn_player_message(node['responses'][idx])
@@ -240,6 +244,7 @@ class ChatGameScreen(Screen, BackgroundMixin):
             else:
                 self.show_completion()
         else:
+            audio_mgr.play_sfx('wrong')
             btn.set_wrong()
             explanation = node.get('explanation', "That choice might be unsafe online!")
             self.show_feedback_tip(explanation)
@@ -248,61 +253,59 @@ class ChatGameScreen(Screen, BackgroundMixin):
         if hasattr(self, 'feedback_box') and self.feedback_box in self.responses_container.children:
             self.responses_container.remove_widget(self.feedback_box)
 
-        self.feedback_box = BoxLayout(orientation='vertical', size_hint=(1, None), height=55, padding=[12, 8])
-        with self.feedback_box.canvas.before:
-            Color(0.85, 0.25, 0.25, 1) # Red warning box
-            self.fb_bg = RoundedRectangle(pos=self.feedback_box.pos, size=self.feedback_box.size, radius=[10])
-        self.feedback_box.bind(pos=self._update_fb_rect, size=self._update_fb_rect)
+        self.feedback_box = Card(
+            orientation='horizontal',
+            size_hint=(1, None),
+            height=dp(60),
+            padding=[dp(15), dp(10)],
+            spacing=dp(10),
+            bg_color=palette.CORAL,
+            elevation=dp(6)
+        )
 
+        bulb = SmartImage(icon='💡', size_hint=(None, None), size=(dp(36), dp(36)))
         lbl = Label(
-            text=f"💡 Why it's unsafe: {text}",
-            font_size=14,
+            text=f"Why it's unsafe: {text}",
+            font_name=BODY_FONT,
+            font_size=sp(14),
             bold=True,
+            color=palette.WHITE,
+            halign='left',
+            valign='middle'
+        )
+        lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(10), None)))
+        
+        self.feedback_box.add_widget(bulb)
+        self.feedback_box.add_widget(lbl)
+        self.responses_container.add_widget(self.feedback_box)
+        shake_animation(self.feedback_box)
+
+    def show_completion(self):
+        self.responses_container.clear_widgets()
+        audio_mgr.play_sfx('win')
+        msg = Card(
+            orientation='horizontal',
+            size_hint=(1, None),
+            height=dp(65),
+            padding=[dp(15), dp(10)],
+            bg_color=palette.GREEN,
+            elevation=dp(6)
+        )
+        lbl = Label(
+            text="🎉 Congratulations! You navigated the conversation safely!",
+            font_name=DISPLAY_FONT,
+            font_size=sp(18),
             color=palette.WHITE,
             halign='center',
             valign='middle'
         )
-        lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
-        self.feedback_box.add_widget(lbl)
-        self.responses_container.add_widget(self.feedback_box)
-
-    def _update_fb_rect(self, instance, value):
-        self.fb_bg.pos = instance.pos
-        self.fb_bg.size = instance.size
-
-    def show_completion(self):
-        self.responses_container.clear_widgets()
-        msg = Label(
-            text="Congratulations you navigated the conversation Safely!",
-            size_hint=(1, None),
-            height=60,
-            color=palette.WHITE
-        )
-        with msg.canvas.before:
-            Color(*palette.VIBRANT_GREEN)
-            self.comp_bg = RoundedRectangle(pos=msg.pos, size=msg.size, radius=[12])
-        msg.bind(pos=self._update_comp_bg, size=self._update_comp_bg)
+        msg.add_widget(lbl)
         self.responses_container.add_widget(msg)
+        punch_animation(msg)
         Clock.schedule_once(lambda dt: self.go_to_win(), 2)
-
-    def _update_comp_bg(self, instance, value):
-        self.comp_bg.pos = instance.pos
-        self.comp_bg.size = instance.size
 
     def go_to_win(self):
         WinPopup(self).open()
-
-    def update_header_bg(self, instance, value):
-        self.header_bg.pos = instance.pos
-        self.header_bg.size = instance.size
-
-    def update_avatar_bg(self, instance, value):
-        self.avatar_bg.pos = instance.pos
-        self.avatar_bg.size = instance.size
-
-    def update_responses_bg(self, instance, value):
-        self.responses_bg.pos = instance.pos
-        self.responses_bg.size = instance.size
 
     def spawn_friend_message(self, text):
         indicator = TypingIndicator()
@@ -315,6 +318,8 @@ class ChatGameScreen(Screen, BackgroundMixin):
                 self.messages_container.remove_widget(indicator)
             msg = ChatMessage(text=text, color=palette.BLUE, align='left')
             self.messages_container.add_widget(msg)
+            audio_mgr.play_sfx('click')
+            punch_animation(msg.bubble)
             Clock.schedule_once(self._scroll_to_bottom, 0.2)
 
         Clock.schedule_once(_reveal_msg, 1.2)
@@ -322,6 +327,7 @@ class ChatGameScreen(Screen, BackgroundMixin):
     def spawn_player_message(self, text):
         msg = ChatMessage(text=text, color=palette.GREEN, align='right')
         self.messages_container.add_widget(msg)
+        punch_animation(msg.bubble)
         Clock.schedule_once(self._scroll_to_bottom, 0.2)
 
     def _scroll_to_bottom(self, dt):
