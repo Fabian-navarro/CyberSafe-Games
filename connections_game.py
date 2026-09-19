@@ -2,104 +2,132 @@ import random
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
-from kivy.uix.scrollview import ScrollView
-from kivy.uix.button import Button
+from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.label import Label
 from kivy.graphics import Color, Rectangle
 from kivy.clock import Clock
-from utils import load_toml, BackgroundMixin, get_emoji_font
+from kivy.metrics import dp, sp
+from utils import load_toml, get_emoji_font
 from win_screen import WinPopup
+from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, IconButton
+from controls import GlobalControlBar
+from audio import audio_mgr
+from effects import punch_animation, shake_animation
 import palette
+from theme import DISPLAY_FONT, BODY_FONT, EMOJI_FONT
 
-class MatchedGroup(BoxLayout, BackgroundMixin):
+
+class MatchedGroup(Card):
     def __init__(self, category_name, items_text, color, insight="", **kwargs):
+        kwargs.setdefault('orientation', 'vertical')
+        kwargs.setdefault('size_hint_y', None)
+        kwargs.setdefault('height', dp(100) if insight else dp(85))
+        kwargs.setdefault('padding', [dp(15), dp(8)])
+        kwargs.setdefault('bg_color', color)
+        kwargs.setdefault('elevation', dp(4))
         super().__init__(**kwargs)
-        self.orientation = 'vertical'
-        self.size_hint_y = None
-        self.height = 110 if insight else 90
-        self.padding = [15, 8]
-        self.set_background(color)
 
+        header_box = BoxLayout(orientation='horizontal', size_hint_y=0.4, spacing=dp(8))
+        speaker_btn = IconButton(icon='🔊', diameter=dp(28), face_color=palette.with_alpha(palette.WHITE, 0.3))
+        speaker_btn.bind(on_release=lambda x: audio_mgr.play_pronunciation(category_name[:12]))
+        
         cat_label = Label(
-            text=category_name.upper(),
-            font_size=16,
-            bold=True,
+            text=f"✅ {category_name.upper()}",
+            font_name=DISPLAY_FONT,
+            font_size=sp(16),
             color=palette.WHITE,
-            halign='center',
-            valign='middle',
-            size_hint_y=0.3
+            halign='left',
+            valign='middle'
         )
-        cat_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
+        header_box.add_widget(cat_label)
+        header_box.add_widget(speaker_btn)
 
         items_label = Label(
             text=items_text,
-            font_size=18,
+            font_name=BODY_FONT,
+            font_size=sp(17),
+            bold=True,
             color=palette.WHITE,
             halign='center',
             valign='middle',
             size_hint_y=0.35
         )
-        items_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
+        items_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(20), None)))
 
-        self.add_widget(cat_label)
+        self.add_widget(header_box)
         self.add_widget(items_label)
 
         if insight:
             insight_label = Label(
                 text=insight,
-                font_size=13,
+                font_name=BODY_FONT,
+                font_size=sp(13),
                 italic=True,
                 color=palette.WHITE,
                 halign='center',
                 valign='middle',
-                size_hint_y=0.35
+                size_hint_y=0.25
             )
-            insight_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - 20, None)))
+            insight_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(20), None)))
             self.add_widget(insight_label)
 
-class ConnectionsGameScreen(Screen, BackgroundMixin):
+
+class ConnectionsGameScreen(Screen, GradientBackground):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.set_background(palette.BACKGROUND)
+        self.set_gradient(*palette.CONNECTIONS_GRADIENT)
         self.config = load_toml('connections_game.toml')
-        self.default_colors = [
-            palette.GREEN, palette.BLUE, palette.ORANGE, palette.BABY_PINK,
-            palette.PURPLE, palette.VIBRANT_GREEN, palette.YELLOW,
-            palette.NORD_BLUE, palette.RED, palette.CYAN
-        ]
+        self.default_colors = palette.CATEGORY_COLORS
 
-        self.layout = BoxLayout(orientation='vertical', padding=20, spacing=20)
+        root = FloatLayout()
+
+        # Global Control Bar top right
+        self.control_bar = GlobalControlBar(
+            pos_hint={'right': 0.98, 'top': 0.98}
+        )
+        root.add_widget(self.control_bar)
+
+        self.layout = BoxLayout(orientation='vertical', padding=[dp(30), dp(15), dp(30), dp(15)], spacing=dp(15))
         
-        title = Label(text="Connections: Group safety items in 3s", font_size=28, color=palette.TEXT, size_hint_y=None, height=50)
-        self.layout.add_widget(title)
+        # Header with back button
+        header = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(50), spacing=dp(12))
+        back_btn = IconButton(icon='⬅️', diameter=dp(46), face_color=palette.PURPLE)
+        back_btn.bind(on_release=lambda x: self.go_back_to_menu())
+        
+        title = TitleLabel(
+            text="Connections: Group safety items in 3s",
+            font_size=sp(26),
+            color=palette.WHITE,
+            halign='left',
+            valign='middle'
+        )
+        header.add_widget(back_btn)
+        header.add_widget(title)
+        self.layout.add_widget(header)
 
         # Centered board layout container
         self.board = BoxLayout(
             orientation='vertical',
-            spacing=15,
+            spacing=dp(12),
             size_hint=(None, None),
-            width=600,
+            width=dp(640),
             pos_hint={'center_x': 0.5}
         )
         self.board.bind(minimum_height=self.board.setter('height'))
 
-        self.matched_container = BoxLayout(orientation='vertical', spacing=15, size_hint_y=None)
+        self.matched_container = BoxLayout(orientation='vertical', spacing=dp(10), size_hint_y=None)
         self.matched_container.bind(minimum_height=self.matched_container.setter('height'))
 
-        self.grid = GridLayout(cols=3, spacing=15, size_hint=(1, None))
+        self.grid = GridLayout(cols=3, spacing=dp(12), size_hint=(1, None))
         self.grid.bind(minimum_height=self.grid.setter('height'))
 
-        self.shuffle_btn = Button(
-            text="🔀 Shuffle",
-            font_name=get_emoji_font(),
+        self.shuffle_btn = CandyButton(
+            caption="🔀 Shuffle",
             size_hint=(None, None),
-            size=(140, 45),
+            size=(dp(160), dp(48)),
             pos_hint={'center_x': 0.5},
-            background_normal='',
-            background_color=palette.BUTTON_BG,
-            color=palette.WHITE,
-            font_size=18,
-            bold=True
+            face_color=palette.PURPLE,
+            font_size=sp(18)
         )
         self.shuffle_btn.bind(on_release=self.shuffle_unsolved)
 
@@ -108,13 +136,18 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         self.board.add_widget(self.shuffle_btn)
 
         self.layout.add_widget(self.board)
-        self.add_widget(self.layout)
+        root.add_widget(self.layout)
+        self.add_widget(root)
 
         self.selected = []
         self.matched_categories = []
         self.items = []
         self.active_categories_map = {}
         self.clickable = True
+
+    def go_back_to_menu(self):
+        audio_mgr.play_sfx('click')
+        self.manager.current = 'menu'
 
     def on_enter(self):
         self.clickable = True
@@ -141,6 +174,8 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         self.rebuild_grid()
 
     def shuffle_unsolved(self, instance):
+        audio_mgr.play_sfx('click')
+        punch_animation(self.shuffle_btn)
         self.selected = []
         random.shuffle(self.items)
         self.rebuild_grid()
@@ -151,12 +186,17 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         if self.items[idx]['category'] in self.matched_categories:
             return
 
+        audio_mgr.play_sfx('click')
+        punch_animation(btn)
+
         if idx in self.selected:
             self.selected.remove(idx)
-            btn.background_color = palette.LIGHT_GREY
+            btn.face_color = palette.WHITE
+            btn.color = palette.INK
         elif len(self.selected) < 3:
             self.selected.append(idx)
-            btn.background_color = palette.GREY
+            btn.face_color = palette.BLUE
+            btn.color = palette.WHITE
             
         if len(self.selected) == 3:
             self.clickable = False
@@ -165,6 +205,7 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
     def check_match(self):
         cats = [self.items[i]['category'] for i in self.selected]
         if cats[0] == cats[1] == cats[2]:
+            audio_mgr.play_sfx('correct')
             matched_cat = cats[0]
             self.matched_categories.append(matched_cat)
             
@@ -179,19 +220,24 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
                 insight=insight_text
             )
             self.matched_container.add_widget(group)
+            punch_animation(group)
             self.rebuild_grid()
             
             if len(self.matched_categories) == 3:
+                audio_mgr.play_sfx('win')
                 Clock.schedule_once(lambda dt: self.go_to_win(), 1)
             else:
                 self.clickable = True
         else:
-            # Flash red for incorrect match
+            audio_mgr.play_sfx('wrong')
+            shake_animation(self.grid)
             for idx in self.selected:
                 for child in self.grid.children:
-                    if hasattr(child, 'text') and child.text == self.items[idx]['text']:
-                        child.background_color = palette.RED
-                        Clock.schedule_once(lambda dt, c=child: setattr(c, 'background_color', palette.LIGHT_GREY), 0.5)
+                    if hasattr(child, 'caption') and child.caption == self.items[idx]['text']:
+                        child.face_color = palette.CORAL
+                        child.color = palette.WHITE
+                        Clock.schedule_once(lambda dt, c=child: setattr(c, 'face_color', palette.WHITE), 0.5)
+                        Clock.schedule_once(lambda dt, c=child: setattr(c, 'color', palette.INK), 0.5)
             Clock.schedule_once(lambda dt: setattr(self, 'clickable', True), 0.5)
             
         self.selected = []
@@ -201,18 +247,15 @@ class ConnectionsGameScreen(Screen, BackgroundMixin):
         for i, item in enumerate(self.items):
             if item['category'] in self.matched_categories:
                 continue
-            btn = Button(
-                text=item['text'],
-                background_normal='',
-                background_color=palette.LIGHT_GREY,
-                color=palette.TEXT,
-                font_size=18,
-                halign='center',
-                valign='middle',
+            btn = CandyButton(
+                caption=item['text'],
+                face_color=palette.WHITE,
+                color=palette.INK,
+                font_name=DISPLAY_FONT,
+                font_size=sp(18),
                 size_hint_y=None,
-                height=90
+                height=dp(80)
             )
-            btn.bind(width=lambda s, w: s.setter('text_size')(s, (w - 10, None)))
             btn.bind(on_release=lambda x, idx=i: self.handle_click(idx, x))
             self.grid.add_widget(btn)
 
