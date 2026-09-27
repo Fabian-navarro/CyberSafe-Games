@@ -9,6 +9,7 @@ from kivy.animation import Animation
 from kivy.metrics import dp, sp
 from utils import BackgroundMixin, get_emoji_font
 from widgets import Card, CandyButton, TitleLabel, SmartImage
+from effects import ConfettiCelebration, punch_animation
 from audio import audio_mgr
 import palette
 from theme import DISPLAY_FONT, BODY_FONT, EMOJI_FONT
@@ -26,7 +27,12 @@ class WinPopup(ModalView):
         )
         self.game_screen = game_screen
 
+        # Float container for layering confetti behind card
         root = FloatLayout()
+
+        # Confetti Celebration
+        self.confetti = ConfettiCelebration(size_hint=(1, 1))
+        root.add_widget(self.confetti)
 
         self.content_box = Card(
             orientation='vertical',
@@ -93,6 +99,11 @@ class WinPopup(ModalView):
         audio_mgr.play_sfx('win')
         anim = Animation(opacity=1, duration=0.4, t='out_quad')
         anim.start(self.content_box)
+        punch_animation(self.content_box, scale=1.05)
+
+    def on_dismiss(self):
+        if hasattr(self, 'confetti'):
+            self.confetti.stop()
 
     def go_to_menu(self, instance):
         audio_mgr.play_sfx('click')
