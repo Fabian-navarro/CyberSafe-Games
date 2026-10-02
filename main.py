@@ -1,4 +1,4 @@
-"""CyberSafe Challenges — Main Entry Point.
+﻿"""CyberSafe Challenges ΓÇö Main Entry Point.
 
 Configures window resolution, initializes kid-friendly typography,
 and attaches background audio management.
@@ -13,7 +13,7 @@ Config.set('graphics', 'minimum_height', '500')
 Config.set('input', 'mouse', 'mouse,multitouch_on_demand')
 
 from kivy.app import App
-from kivy.uix.screenmanager import ScreenManager
+from kivy.uix.screenmanager import ScreenManager, FadeTransition
 from menu import MainMenuScreen, AboutScreen
 from chat_game import ChatGameScreen
 from connections_game import ConnectionsGameScreen
@@ -29,7 +29,8 @@ class CyberSafeApp(App):
     version = "0.2.0"
     
     def build(self):
-        sm = ScreenManager()
+        # Kid-friendly smooth fade transitions between screens
+        sm = ScreenManager(transition=FadeTransition(duration=0.25))
         sm.last_game_screen = 'menu'
         
         sm.add_widget(MainMenuScreen(name='menu'))
