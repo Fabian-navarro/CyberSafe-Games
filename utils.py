@@ -28,7 +28,7 @@ def validate_schema(data: dict, required_keys: list) -> bool:
 
 class BackgroundMixin:
     def update_rect(self, instance, value):
-        if hasattr(self, 'rect'):
+        if hasattr(self, 'rect') and self.rect:
             self.rect.pos = instance.pos
             self.rect.size = instance.size
 
@@ -45,4 +45,5 @@ class BackgroundMixin:
         self.bind(pos=self.update_border, size=self.update_border)
 
     def update_border(self, instance, value):
-        self.border_line.rectangle = (instance.x, instance.y, instance.width, instance.height)
+        if hasattr(self, 'border_line') and self.border_line:
+            self.border_line.rectangle = (instance.x, instance.y, instance.width, instance.height)
