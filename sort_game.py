@@ -11,7 +11,7 @@ from kivy.core.window import Window
 from kivy.metrics import dp, sp
 from utils import load_toml, get_emoji_font
 from win_screen import WinPopup
-from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, IconButton
+from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, IconButton, mixed_markup
 from controls import GlobalControlBar
 from audio import audio_mgr
 from effects import punch_animation, shake_animation
@@ -152,7 +152,8 @@ class SortGameScreen(Screen, GradientBackground):
 
         center = BoxLayout(orientation='vertical', size_hint=(0.36, 1), padding=[dp(10), dp(10)], spacing=dp(10))
         instructions = Label(
-            text="Drag items to the correct zone 👆",
+            text=mixed_markup("Drag items to the correct zone 👆"),
+            markup=True,
             font_name=BODY_FONT,
             font_size=sp(16),
             color=palette.WHITE,
@@ -323,7 +324,8 @@ class SortGameScreen(Screen, GradientBackground):
         zone.items_list.add_widget(row)
         punch_animation(row)
 
-        self.feedback_label.text = "⭐ Correct!"
+        self.feedback_label.markup = True
+        self.feedback_label.text = mixed_markup("⭐ Correct!")
         self.feedback_label.color = palette.YELLOW
         self.count -= 1
         if self.count == 0:

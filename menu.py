@@ -10,7 +10,7 @@ from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
 from kivy.metrics import dp, sp
-from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage
+from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, mixed_markup
 from controls import GlobalControlBar
 from audio import audio_mgr
 import palette
@@ -120,7 +120,8 @@ class AboutScreen(Screen, GradientBackground):
         title = TitleLabel(text="About CyberSafe Games", font_size=sp(36), color=palette.PURPLE)
         
         content = TitleLabel(
-            text="Developed to help 6th-grade students learn about\nonline safety through fun, interactive mini-games!\n\n🇨🇷 Diseñado para lecciones escolares en Costa Rica\nVersion 0.2.0",
+            text=mixed_markup("Developed to help 6th-grade students learn about\nonline safety through fun, interactive mini-games!\n\n🇨🇷 Diseñado para lecciones escolares en Costa Rica\nVersion 0.2.0"),
+            markup=True,
             font_name=BODY_FONT,
             font_size=sp(18),
             color=palette.INK,

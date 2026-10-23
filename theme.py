@@ -23,7 +23,10 @@ _ROBOTO = 'data/fonts/Roboto-Regular.ttf'
 _ROBOTO_BOLD = 'data/fonts/Roboto-Bold.ttf'
 
 _EMOJI_CANDIDATES = [
+    os.path.join(FONT_DIR, 'NotoEmoji-Regular.ttf'),
+    os.path.join(FONT_DIR, 'seguiemj.ttf'),
     r'C:\Windows\Fonts\seguiemj.ttf',                       # Windows
+    r'C:\Windows\Fonts\seguisym.ttf',                       # Windows Symbol
     '/System/Library/Fonts/Apple Color Emoji.ttc',          # macOS
     '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',    # Linux
 ]

@@ -9,7 +9,7 @@ from kivy.clock import Clock
 from kivy.metrics import dp, sp
 from utils import load_toml, get_emoji_font
 from win_screen import WinPopup
-from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, IconButton
+from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, IconButton, mixed_markup
 from controls import GlobalControlBar
 from audio import audio_mgr
 from effects import punch_animation, shake_animation
@@ -32,7 +32,8 @@ class MatchedGroup(Card):
         speaker_btn.bind(on_release=lambda x: audio_mgr.play_pronunciation(category_name[:12]))
         
         cat_label = Label(
-            text=f"✅ {category_name.upper()}",
+            text=mixed_markup(f"✅ {category_name.upper()}"),
+            markup=True,
             font_name=DISPLAY_FONT,
             font_size=sp(16),
             color=palette.WHITE,

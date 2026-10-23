@@ -1,4 +1,4 @@
-﻿"""CyberSafe Challenges ΓÇö Main Entry Point.
+"""CyberSafe Challenges — Main Entry Point.
 
 Configures window resolution, initializes kid-friendly typography,
 and attaches background audio management.

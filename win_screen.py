@@ -8,7 +8,7 @@ from kivy.graphics import Color, RoundedRectangle, Line
 from kivy.animation import Animation
 from kivy.metrics import dp, sp
 from utils import BackgroundMixin, get_emoji_font
-from widgets import Card, CandyButton, TitleLabel, SmartImage
+from widgets import Card, CandyButton, TitleLabel, SmartImage, mixed_markup
 from effects import ConfettiCelebration, punch_animation
 from audio import audio_mgr
 import palette
@@ -49,7 +49,8 @@ class WinPopup(ModalView):
         trophy = SmartImage(icon='🏆', size_hint=(None, None), size=(dp(60), dp(60)))
         
         title = TitleLabel(
-            text="CHAMPION! ⭐",
+            text=mixed_markup("CHAMPION! ⭐"),
+            markup=True,
             font_size=sp(36),
             color=palette.GOLD,
             halign='left',

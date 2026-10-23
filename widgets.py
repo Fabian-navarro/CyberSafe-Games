@@ -138,6 +138,34 @@ def icon_markup(icon: str) -> str:
     """Wraps an emoji in a markup tag so it can sit inside normal text."""
     return f'[font={EMOJI_FONT}]{icon}[/font]' if icon else ''
 
+# Comprehensive unicode regex matching emoji, pictographs, symbols and flags.
+import re as _re
+_EMOJI_RE = _re.compile(
+    r'([𐀀-􏿿‍‎‏‼⁉ℹ↔-↪⌚-⏺Ⓜ▪-◾☀-⟯⤴-⤵⬅-⭕〰〽㊗㊙︎️]+)'
+)
+
+
+def mixed_markup(text: str) -> str:
+    """Return Kivy markup where all emoji characters are wrapped in [font=CyberEmoji].
+
+    Plain text segments are escaped with escape_markup so markup tags inside user
+    strings are not misinterpreted. Use this for labels that mix body/display fonts
+    with emoji characters.
+    """
+    if not text:
+        return ''
+    parts = _EMOJI_RE.split(text)
+    result = []
+    for i, chunk in enumerate(parts):
+        if not chunk:
+            continue
+        if i % 2 == 1:
+            result.append(icon_markup(chunk))
+        else:
+            result.append(escape_markup(chunk))
+    return ''.join(result)
+
+
 
 # ---------------------------------------------------------------------------
 # Containers
@@ -234,7 +262,7 @@ class CandyButton(ButtonBehavior, Label):
         if self.icon:
             parts.append(icon_markup(self.icon))
         if self.caption:
-            parts.append(escape_markup(self.caption))
+            parts.append(mixed_markup(self.caption))
         self.text = '  '.join(parts)
 
     def _update_text_size(self, *_):
