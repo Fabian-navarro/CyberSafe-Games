@@ -91,24 +91,55 @@ class ChatMessage(BoxLayout):
         )
         self.voice_btn.bind(on_release=lambda x: audio_mgr.play_pronunciation(self.raw_text[:12]))
 
-        max_text_width = Window.width * 0.65 - dp(60)
-        self.bubble = Label(
-            text=text,
+        # Calculate appropriate width constraint
+        max_bubble_w = min(Window.width * 0.65, dp(550))
+        pad_x = dp(32)
+        pad_y = dp(24)
+
+        # Bubble container
+        self.bubble = BoxLayout(
             size_hint=(None, None),
-            padding=[dp(20), dp(15)],
-            color=palette.WHITE,
-            valign='middle',
-            halign='left',
-            font_name=BODY_FONT,
-            font_size=sp(16),
-            text_size=(max_text_width, None)
+            padding=[dp(16), dp(12), dp(16), dp(12)]
         )
-        self.bubble.bind(texture_size=self._update_size)
 
         with self.bubble.canvas.before:
             Color(*color)
-            self.bg_rect = RoundedRectangle(pos=self.bubble.pos, size=self.bubble.size, radius=[dp(20)])
+            self.bg_rect = RoundedRectangle(pos=self.bubble.pos, size=self.bubble.size, radius=[dp(18)])
         self.bubble.bind(pos=self._update_rect, size=self._update_rect)
+
+        # Content Label inside bubble
+        self.label = Label(
+            text=text,
+            color=palette.WHITE,
+            font_name=BODY_FONT,
+            font_size=sp(16),
+            valign='middle',
+            halign='left',
+            size_hint=(1, 1)
+        )
+        self.bubble.add_widget(self.label)
+
+        # Measure text dimensions
+        self.label.text_size = (None, None)
+        self.label.texture_update()
+        raw_w, raw_h = self.label.texture_size
+
+        if raw_w + pad_x <= max_bubble_w:
+            # Single-line or compact message
+            bubble_w = raw_w + pad_x
+            self.label.text_size = (raw_w + dp(4), None)
+            self.label.texture_update()
+            bubble_h = self.label.texture_size[1] + pad_y
+        else:
+            # Multi-line message
+            bubble_w = max_bubble_w
+            self.label.text_size = (max_bubble_w - pad_x, None)
+            self.label.texture_update()
+            bubble_h = self.label.texture_size[1] + pad_y
+
+        self.bubble.width = bubble_w
+        self.bubble.height = max(bubble_h, dp(44))
+        self.height = self.bubble.height + self.padding[3]
 
         if align == 'left':
             self.add_widget(self.bubble)
@@ -117,12 +148,6 @@ class ChatMessage(BoxLayout):
         else:
             self.add_widget(self.voice_btn)
             self.add_widget(self.bubble)
-
-    def _update_size(self, instance, value):
-        max_bubble_width = Window.width * 0.65
-        instance.width = min(max_bubble_width, value[0] + dp(40))
-        instance.height = value[1] + dp(30)
-        self.height = instance.height + self.padding[3]
 
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
