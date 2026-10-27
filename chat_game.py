@@ -11,7 +11,7 @@ from kivy.properties import NumericProperty
 from kivy.metrics import dp, sp
 from utils import load_toml, get_emoji_font
 from win_screen import WinPopup
-from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, IconButton
+from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, IconButton, mixed_markup
 from controls import GlobalControlBar
 from audio import audio_mgr
 from effects import punch_animation, shake_animation
@@ -156,9 +156,13 @@ class ChatMessage(BoxLayout):
 
 class ResponseButton(CandyButton):
     def __init__(self, **kwargs):
+        kwargs.setdefault('size_hint_y', None)
+        kwargs.setdefault('height', dp(54))
+        kwargs.setdefault('min_height', dp(54))
         kwargs.setdefault('face_color', palette.BLUE)
         kwargs.setdefault('font_name', BODY_FONT)
         kwargs.setdefault('font_size', sp(16))
+        kwargs.setdefault('radius', dp(16))
         kwargs.setdefault('grow', True)
         super().__init__(**kwargs)
         self.is_wrong = False
@@ -200,7 +204,7 @@ class ChatGameScreen(Screen, GradientBackground):
 
         self.layout.add_widget(self.header)
         self.layout.add_widget(self.scroll)
-        self.layout.add_widget(self.responses_container)
+        self.layout.add_widget(self.responses_card)
 
         root.add_widget(self.layout)
         self.add_widget(root)
@@ -231,8 +235,39 @@ class ChatGameScreen(Screen, GradientBackground):
         self.manager.current = 'menu'
 
     def setup_responses_area(self):
-        self.responses_container = BoxLayout(orientation='vertical', padding=dp(10), spacing=dp(10), size_hint_y=None)
+        # A card container that frames the answer options cleanly like a response dock
+        self.responses_card = Card(
+            orientation='vertical',
+            padding=[dp(18), dp(14), dp(18), dp(14)],
+            spacing=dp(10),
+            size_hint=(1, None),
+            bg_color=(1, 1, 1, 0.95),
+            elevation=dp(10),
+            radius=dp(20)
+        )
+        self.responses_card.bind(minimum_height=self.responses_card.setter('height'))
+
+        header_label = Label(
+            text=mixed_markup("💬 Choose your answer / Elige tu respuesta:"),
+            markup=True,
+            font_name=DISPLAY_FONT,
+            font_size=sp(16),
+            color=palette.INK,
+            size_hint_y=None,
+            height=dp(26),
+            halign='left',
+            valign='middle'
+        )
+        header_label.bind(width=lambda s, w: s.setter('text_size')(s, (w, None)))
+        self.responses_card.add_widget(header_label)
+
+        self.responses_container = BoxLayout(
+            orientation='vertical',
+            spacing=dp(10),
+            size_hint_y=None
+        )
         self.responses_container.bind(minimum_height=self.responses_container.setter('height'))
+        self.responses_card.add_widget(self.responses_container)
 
     def on_enter(self):
         self.reset_game()
@@ -249,8 +284,15 @@ class ChatGameScreen(Screen, GradientBackground):
         self.responses_container.clear_widgets()
         if self.stage < len(self.conversation):
             node = self.conversation[self.stage]
+            # Variety of kid-friendly bubble colors for answer options
+            option_colors = [palette.BLUE, palette.PURPLE, palette.TEAL]
             for idx, resp_text in enumerate(node['responses']):
-                btn = ResponseButton(caption=resp_text)
+                bubble_color = option_colors[idx % len(option_colors)]
+                btn = ResponseButton(
+                    caption=resp_text,
+                    face_color=bubble_color,
+                    icon='👉'
+                )
                 btn.bind(on_release=lambda x, i=idx: self.handle_response(i, x))
                 self.responses_container.add_widget(btn)
 
@@ -317,7 +359,8 @@ class ChatGameScreen(Screen, GradientBackground):
             elevation=dp(6)
         )
         lbl = Label(
-            text="🎉 Congratulations! You navigated the conversation safely!",
+            text=mixed_markup("🎉 Congratulations! You navigated the conversation safely!"),
+            markup=True,
             font_name=DISPLAY_FONT,
             font_size=sp(18),
             color=palette.WHITE,
