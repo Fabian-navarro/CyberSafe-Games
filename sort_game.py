@@ -64,7 +64,7 @@ class ItemExplanationPopup(ModalView):
         exp_box.add_widget(exp_lbl)
 
         close_btn = CandyButton(
-            caption="Close (Cerrar)",
+            caption="Got It!",
             face_color=palette.BLUE,
             size_hint=(None, None),
             size=(dp(160), dp(40)),
@@ -147,27 +147,42 @@ class SortGameScreen(Screen, GradientBackground):
 
         self.layout = BoxLayout(orientation='horizontal', spacing=dp(16), size_hint=(1, 1))
 
-        self.good_zone = DropZone("Good Practices", palette.GREEN, icon_emoji='✅')
+        self.good_zone = DropZone("Safe Practices", palette.GREEN, icon_emoji='✅')
         self.good_zone.is_good = True
 
-        center = BoxLayout(orientation='vertical', size_hint=(0.36, 1), padding=[dp(10), dp(10)], spacing=dp(10))
+        center = BoxLayout(orientation='vertical', size_hint=(0.36, 1), padding=[dp(10), dp(10)], spacing=dp(8))
         instructions = Label(
-            text=mixed_markup("Drag items to the correct zone 👆"),
+            text=mixed_markup("Drag each card to Safe (left) or Unsafe (right)! 👆"),
             markup=True,
             font_name=BODY_FONT,
-            font_size=sp(16),
+            font_size=sp(15),
+            bold=True,
             color=palette.WHITE,
+            halign='center',
+            valign='middle',
             size_hint_y=None,
-            height=dp(30)
+            height=dp(46)
         )
+        instructions.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(8), None)))
         self.sentence_container = BoxLayout(orientation='vertical', spacing=dp(8))
-        self.feedback_label = Label(text="", font_name=DISPLAY_FONT, font_size=sp(22), size_hint_y=None, height=dp(35))
+        self.feedback_label = Label(
+            text="Tap any sorted card to learn why!",
+            font_name=BODY_FONT,
+            font_size=sp(14),
+            bold=True,
+            color=palette.YELLOW,
+            halign='center',
+            valign='middle',
+            size_hint_y=None,
+            height=dp(36)
+        )
+        self.feedback_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(8), None)))
         
         center.add_widget(instructions)
         center.add_widget(self.feedback_label)
         center.add_widget(self.sentence_container)
 
-        self.bad_zone = DropZone("Bad Practices", palette.CORAL, icon_emoji='❌')
+        self.bad_zone = DropZone("Unsafe Practices", palette.CORAL, icon_emoji='❌')
         self.bad_zone.is_good = False
 
         self.layout.add_widget(self.good_zone)
@@ -193,6 +208,9 @@ class SortGameScreen(Screen, GradientBackground):
         self.good_zone.items_list.clear_widgets()
         self.bad_zone.items_list.clear_widgets()
         self.sentence_container.clear_widgets()
+        self.feedback_label.markup = False
+        self.feedback_label.text = "Tap any sorted card to learn why!"
+        self.feedback_label.color = palette.YELLOW
         
         sentences = list(self.sentences_data)
         random.shuffle(sentences)
@@ -325,7 +343,7 @@ class SortGameScreen(Screen, GradientBackground):
         punch_animation(row)
 
         self.feedback_label.markup = True
-        self.feedback_label.text = mixed_markup("⭐ Correct!")
+        self.feedback_label.text = mixed_markup("⭐ Correct! Tap the card to see why.")
         self.feedback_label.color = palette.YELLOW
         self.count -= 1
         if self.count == 0:
@@ -336,8 +354,9 @@ class SortGameScreen(Screen, GradientBackground):
         audio_mgr.play_sfx('wrong')
         self.dragging_widget.original_btn.opacity = 1
         shake_animation(self.dragging_widget.original_btn)
-        self.feedback_label.text = "Try Again!"
-        self.feedback_label.color = palette.CORAL
+        self.feedback_label.markup = False
+        self.feedback_label.text = "Not quite! Try dragging it to the other side."
+        self.feedback_label.color = palette.WHITE
 
     def go_to_win(self):
         WinPopup(self).open()
