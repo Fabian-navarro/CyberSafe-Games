@@ -220,9 +220,9 @@ class ChatGameScreen(Screen, GradientBackground):
         self.header.add_widget(avatar)
 
         friend_name = Label(
-            text="Best Friend (Online Safety Chat)",
+            text="Best Friend — Read the chat and pick the safest reply!",
             font_name=DISPLAY_FONT,
-            font_size=sp(20),
+            font_size=sp(19),
             color=palette.INK,
             halign='left',
             valign='middle'
@@ -248,7 +248,7 @@ class ChatGameScreen(Screen, GradientBackground):
         self.responses_card.bind(minimum_height=self.responses_card.setter('height'))
 
         header_label = Label(
-            text=mixed_markup("💬 Choose your answer / Elige tu respuesta:"),
+            text=mixed_markup("🛡️ Select the safest reply to help your friend:"),
             markup=True,
             font_name=DISPLAY_FONT,
             font_size=sp(16),
@@ -332,7 +332,7 @@ class ChatGameScreen(Screen, GradientBackground):
 
         bulb = SmartImage(icon='💡', size_hint=(None, None), size=(dp(36), dp(36)))
         lbl = Label(
-            text=f"Why it's unsafe: {text}",
+            text=f"Not safe! {text} Try selecting a safer reply.",
             font_name=BODY_FONT,
             font_size=sp(14),
             bold=True,
@@ -359,7 +359,7 @@ class ChatGameScreen(Screen, GradientBackground):
             elevation=dp(6)
         )
         lbl = Label(
-            text=mixed_markup("🎉 Congratulations! You navigated the conversation safely!"),
+            text=mixed_markup("🎉 Great job! You chose the safest reply every time!"),
             markup=True,
             font_name=DISPLAY_FONT,
             font_size=sp(18),
@@ -367,6 +367,7 @@ class ChatGameScreen(Screen, GradientBackground):
             halign='center',
             valign='middle'
         )
+        lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(16), None)))
         msg.add_widget(lbl)
         self.responses_container.add_widget(msg)
         punch_animation(msg)
