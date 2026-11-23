@@ -10,7 +10,7 @@ from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
 from kivy.metrics import dp, sp
-from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, mixed_markup
+from widgets import GradientBackground, CandyButton, TitleLabel, AppLabel, Card, SmartImage, mixed_markup
 from controls import GlobalControlBar
 from audio import audio_mgr
 import palette
@@ -36,23 +36,23 @@ class MainMenuScreen(Screen, GradientBackground):
             orientation='vertical',
             size_hint=(None, None),
             size=(dp(680), dp(540)),
-            pos_hint={'center_x': 0.5, 'center_y': 0.48},
-            padding=[dp(35), dp(30)],
-            spacing=dp(20),
+            pos_hint={'center_x': 0.5, 'center_y': 0.46},
+            padding=[dp(35), dp(26)],
+            spacing=dp(14),
             bg_color=(1, 1, 1, 0.95),
             elevation=dp(12)
         )
 
         # Title with Shield Mascot
-        title_box = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(80), spacing=dp(15))
-        shield_icon = SmartImage(icon='🛡️', size_hint=(None, None), size=(dp(75), dp(75)))
+        title_box = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(72), spacing=dp(15))
+        shield_icon = SmartImage(icon='🛡️', size_hint=(None, None), size=(dp(70), dp(70)))
         
         title = TitleLabel(
             text="CyberSafe Challenges",
             font_size=sp(42),
             color=palette.INK,
             size_hint_y=None,
-            height=dp(70),
+            height=dp(68),
             halign='left',
             valign='middle'
         )
@@ -60,8 +60,20 @@ class MainMenuScreen(Screen, GradientBackground):
         title_box.add_widget(title)
         center_card.add_widget(title_box)
 
+        subtitle = AppLabel(
+            text="Choose a game below to practice staying safe online!",
+            font_size=sp(17),
+            bold=True,
+            color=palette.INK_SOFT,
+            size_hint_y=None,
+            height=dp(30),
+            halign='center',
+            valign='middle'
+        )
+        center_card.add_widget(subtitle)
+
         # Game Selection Buttons
-        btn_layout = BoxLayout(orientation='vertical', spacing=dp(16), size_hint=(1, 1))
+        btn_layout = BoxLayout(orientation='vertical', spacing=dp(14), size_hint=(1, 1))
         
         btn_layout.add_widget(self.create_game_button("💬 Chat Safety Game", "chat_game", palette.BLUE))
         btn_layout.add_widget(self.create_game_button("🧩 Connections Puzzle", "connections_game", palette.ORANGE))
@@ -119,8 +131,13 @@ class AboutScreen(Screen, GradientBackground):
 
         title = TitleLabel(text="About CyberSafe Games", font_size=sp(36), color=palette.PURPLE)
         
-        content = TitleLabel(
-            text=mixed_markup("Developed to help 6th-grade students learn about\nonline safety through fun, interactive mini-games!\n\n🇨🇷 Diseñado para lecciones escolares en Costa Rica\nVersion 0.2.0"),
+        content = AppLabel(
+            text=mixed_markup(
+                "CyberSafe Challenges helps 6th-grade students practice making\n"
+                "smart, safe choices online through three fun mini-games:\n"
+                "Chat Safety, Connections Puzzle, and Sort the Practices.\n\n"
+                "🇨🇷 Built for Costa Rican classroom lessons  •  Version 0.3.0"
+            ),
             markup=True,
             font_name=BODY_FONT,
             font_size=sp(18),

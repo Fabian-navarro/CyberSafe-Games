@@ -61,7 +61,7 @@ class WinPopup(ModalView):
         self.content_box.add_widget(header_box)
 
         subtitle = Label(
-            text="You've mastered this CyberSafe Challenge!\n¡Completaste el desafío de seguridad con éxito!",
+            text="Awesome work! You finished this online safety challenge!\nSelect Play Again to retry, or Main Menu to pick another game.",
             font_name=BODY_FONT,
             font_size=sp(16),
             color=palette.WHITE,
