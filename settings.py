@@ -3,6 +3,7 @@
 Persists user preferences such as:
 - Sound effects enabled/disabled
 - Background music enabled/disabled
+- Hover TTS voiceover enabled/disabled (on by default)
 - Global font scale / text size adjustment (1.0 = normal, 1.25 = large, etc.)
 """
 import json
@@ -13,6 +14,7 @@ SETTINGS_FILE = 'settings.json'
 DEFAULT_SETTINGS = {
     'music_enabled': True,
     'sfx_enabled': True,
+    'voiceover_enabled': True,
     'font_scale': 1.0,  # Options: 0.85 (Small), 1.0 (Normal), 1.2 (Large), 1.35 (Extra Large)
     'music_volume': 0.6,
     'sfx_volume': 0.8,
@@ -70,6 +72,12 @@ def toggle_music():
 def toggle_sfx():
     new_val = not get_setting('sfx_enabled', True)
     set_setting('sfx_enabled', new_val)
+    return new_val
+
+
+def toggle_voiceover():
+    new_val = not get_setting('voiceover_enabled', True)
+    set_setting('voiceover_enabled', new_val)
     return new_val
 
 
