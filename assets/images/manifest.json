@@ -1,22 +1,25 @@
 {
-    "categories":  [
-                       "cat_passwords.png",
-                       "cat_personal.png",
-                       "cat_actions.png",
-                       "cat_places.png",
-                       "cat_people.png",
-                       "cat_threats.png",
-                       "cat_habits.png"
-                   ],
-    "avatars":  [
-                    "avatar_friend.png",
-                    "avatar_player.png"
-                ],
-    "banner":  "logo_banner.png",
-    "badges":  [
-                   "badge_chat.png",
-                   "badge_connections.png",
-                   "badge_sort.png",
-                   "badge_champion.png"
-               ]
+  "categories": [
+    "cat_passwords.png",
+    "cat_personal.png",
+    "cat_actions.png",
+    "cat_places.png",
+    "cat_people.png",
+    "cat_threats.png",
+    "cat_habits.png"
+  ],
+  "avatars": [
+    "avatar_friend.png",
+    "avatar_player.png"
+  ],
+  "banner": "logo_banner.png",
+  "diagrams": {
+    "connections_howto": "connections_howto.png"
+  },
+  "badges": [
+    "badge_chat.png",
+    "badge_connections.png",
+    "badge_sort.png",
+    "badge_champion.png"
+  ]
 }
