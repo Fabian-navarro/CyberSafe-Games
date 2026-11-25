@@ -4,12 +4,14 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.label import Label
+from kivy.uix.widget import Widget
 from kivy.graphics import Color, Rectangle
 from kivy.clock import Clock
 from kivy.metrics import dp, sp
 from utils import load_toml, get_emoji_font
 from win_screen import WinPopup
 from widgets import GradientBackground, CandyButton, TitleLabel, Card, SmartImage, IconButton, mixed_markup
+from connections_guide import ConnectionsHowToDiagram
 from controls import GlobalControlBar
 from audio import audio_mgr
 from effects import punch_animation, shake_animation
@@ -21,8 +23,8 @@ class MatchedGroup(Card):
     def __init__(self, category_name, items_text, color, insight="", **kwargs):
         kwargs.setdefault('orientation', 'vertical')
         kwargs.setdefault('size_hint_y', None)
-        kwargs.setdefault('height', dp(100) if insight else dp(85))
-        kwargs.setdefault('padding', [dp(15), dp(8)])
+        kwargs.setdefault('height', dp(88) if insight else dp(76))
+        kwargs.setdefault('padding', [dp(14), dp(6)])
         kwargs.setdefault('bg_color', color)
         kwargs.setdefault('elevation', dp(4))
         super().__init__(**kwargs)
@@ -88,47 +90,74 @@ class ConnectionsGameScreen(Screen, GradientBackground):
         )
         root.add_widget(self.control_bar)
 
-        self.layout = BoxLayout(orientation='vertical', padding=[dp(30), dp(15), dp(30), dp(15)], spacing=dp(15))
+        self.layout = BoxLayout(orientation='vertical', padding=[dp(28), dp(12), dp(28), dp(12)], spacing=dp(10))
         
         # Header with back button
-        header = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(50), spacing=dp(12))
+        header = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(48), spacing=dp(12))
         back_btn = IconButton(icon='⬅️', diameter=dp(46), face_color=palette.PURPLE)
         back_btn.bind(on_release=lambda x: self.go_back_to_menu())
         
         title = TitleLabel(
-            text="Connections: Group safety items in 3s",
-            font_size=sp(26),
+            text="Connections Puzzle",
+            font_size=sp(28),
             color=palette.WHITE,
             halign='left',
             valign='middle'
         )
+        title.bind(size=title.setter('text_size'))
         header.add_widget(back_btn)
         header.add_widget(title)
         self.layout.add_widget(header)
 
+        # How-to-play visual diagram / image placeholder above the playing board
+        self.howto_diagram = ConnectionsHowToDiagram(
+            size_hint=(None, None),
+            width=dp(760),
+            height=dp(116),
+            pos_hint={'center_x': 0.5}
+        )
+        self.layout.bind(width=self._update_diagram_width)
+        self.layout.add_widget(self.howto_diagram)
+
+        # Direct dynamic selection prompt
+        self.status_label = Label(
+            text="Select 3 words that belong to the same safety topic! (0 of 3 selected)",
+            markup=True,
+            font_name=BODY_FONT,
+            font_size=sp(15),
+            bold=True,
+            color=palette.WHITE,
+            halign='center',
+            valign='middle',
+            size_hint_y=None,
+            height=dp(26)
+        )
+        self.status_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(16), None)))
+        self.layout.add_widget(self.status_label)
+
         # Centered board layout container
         self.board = BoxLayout(
             orientation='vertical',
-            spacing=dp(12),
+            spacing=dp(10),
             size_hint=(None, None),
-            width=dp(640),
+            width=dp(660),
             pos_hint={'center_x': 0.5}
         )
         self.board.bind(minimum_height=self.board.setter('height'))
 
-        self.matched_container = BoxLayout(orientation='vertical', spacing=dp(10), size_hint_y=None)
+        self.matched_container = BoxLayout(orientation='vertical', spacing=dp(8), size_hint_y=None)
         self.matched_container.bind(minimum_height=self.matched_container.setter('height'))
 
-        self.grid = GridLayout(cols=3, spacing=dp(12), size_hint=(1, None))
+        self.grid = GridLayout(cols=3, spacing=dp(10), size_hint=(1, None))
         self.grid.bind(minimum_height=self.grid.setter('height'))
 
         self.shuffle_btn = CandyButton(
-            caption="🔀 Shuffle",
+            caption="🔀 Shuffle Words",
             size_hint=(None, None),
-            size=(dp(160), dp(48)),
+            size=(dp(200), dp(44)),
             pos_hint={'center_x': 0.5},
             face_color=palette.PURPLE,
-            font_size=sp(18)
+            font_size=sp(17)
         )
         self.shuffle_btn.bind(on_release=self.shuffle_unsolved)
 
@@ -136,7 +165,10 @@ class ConnectionsGameScreen(Screen, GradientBackground):
         self.board.add_widget(self.grid)
         self.board.add_widget(self.shuffle_btn)
 
-        self.layout.add_widget(self.board)
+        board_holder = BoxLayout(orientation='vertical', size_hint=(1, 1))
+        board_holder.add_widget(self.board)
+        board_holder.add_widget(Widget(size_hint=(1, 1)))
+        self.layout.add_widget(board_holder)
         root.add_widget(self.layout)
         self.add_widget(root)
 
@@ -145,6 +177,22 @@ class ConnectionsGameScreen(Screen, GradientBackground):
         self.items = []
         self.active_categories_map = {}
         self.clickable = True
+
+    def _update_diagram_width(self, instance, width):
+        self.howto_diagram.width = max(dp(420), min(width - dp(56), dp(760)))
+        self.board.width = max(dp(420), min(width - dp(56), dp(660)))
+
+    def _update_selection_prompt(self):
+        count = len(self.selected)
+        if count == 0:
+            self.status_label.text = "Select 3 words that belong to the same safety topic! (0 of 3 selected)"
+        elif count == 1:
+            self.status_label.text = "Pick 2 more words from the same topic! (1 of 3 selected)"
+        elif count == 2:
+            self.status_label.text = "Pick 1 more word to complete your group! (2 of 3 selected)"
+        else:
+            self.status_label.text = "Checking your 3 words..."
+        self.status_label.color = palette.WHITE
 
     def go_back_to_menu(self):
         audio_mgr.play_sfx('click')
@@ -172,6 +220,7 @@ class ConnectionsGameScreen(Screen, GradientBackground):
                 self.items.append({'text': item_text, 'category': cat_idx, 'cat_name': cat['name']})
 
         random.shuffle(self.items)
+        self._update_selection_prompt()
         self.rebuild_grid()
 
     def shuffle_unsolved(self, instance):
@@ -179,6 +228,7 @@ class ConnectionsGameScreen(Screen, GradientBackground):
         punch_animation(self.shuffle_btn)
         self.selected = []
         random.shuffle(self.items)
+        self._update_selection_prompt()
         self.rebuild_grid()
 
     def handle_click(self, idx, btn):
@@ -198,7 +248,9 @@ class ConnectionsGameScreen(Screen, GradientBackground):
             self.selected.append(idx)
             btn.face_color = palette.BLUE
             btn.color = palette.WHITE
-            
+
+        self._update_selection_prompt()
+
         if len(self.selected) == 3:
             self.clickable = False
             self.check_match()
@@ -225,13 +277,20 @@ class ConnectionsGameScreen(Screen, GradientBackground):
             self.rebuild_grid()
             
             if len(self.matched_categories) == 3:
+                self.status_label.text = mixed_markup("⭐ Awesome! You matched all 3 safety groups!")
+                self.status_label.color = palette.YELLOW
                 audio_mgr.play_sfx('win')
                 Clock.schedule_once(lambda dt: self.go_to_win(), 1)
             else:
+                remaining = 3 - len(self.matched_categories)
+                self.status_label.text = mixed_markup(f"⭐ Great match! Find {remaining} more group(s) of 3.")
+                self.status_label.color = palette.YELLOW
                 self.clickable = True
         else:
             audio_mgr.play_sfx('wrong')
             shake_animation(self.grid)
+            self.status_label.text = "Not a match! Try 3 words from the same safety topic."
+            self.status_label.color = palette.YELLOW
             for idx in self.selected:
                 for child in self.grid.children:
                     if hasattr(child, 'caption') and child.caption == self.items[idx]['text']:
@@ -255,7 +314,7 @@ class ConnectionsGameScreen(Screen, GradientBackground):
                 font_name=DISPLAY_FONT,
                 font_size=sp(18),
                 size_hint_y=None,
-                height=dp(80)
+                height=dp(68)
             )
             btn.bind(on_release=lambda x, idx=i: self.handle_click(idx, x))
             self.grid.add_widget(btn)
