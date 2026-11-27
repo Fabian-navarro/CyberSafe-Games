@@ -319,3 +319,213 @@ class VoiceoverManager:
 
 
 voiceover_mgr = VoiceoverManager()
+
+
+def hit_test_widget(widget, window_x: float, window_y: float) -> bool:
+    """Tests whether window coordinates ``(window_x, window_y)`` hit ``widget``.
+
+    Converts from window space through ``widget.parent`` so containers with
+    local coordinate transforms (``RelativeLayout``, ``Screen``, ``ScrollView``)
+    evaluate collision in the exact coordinate space of ``widget.pos``.
+    """
+    parent = getattr(widget, 'parent', None)
+    if parent is not None and hasattr(parent, 'to_widget'):
+        px, py = parent.to_widget(window_x, window_y)
+    else:
+        px, py = window_x, window_y
+    return bool(widget.collide_point(px, py))
+
+
+def extract_widget_speech(widget) -> str:
+    """Returns clean speakable text for a widget, or '' if not speakable."""
+    if getattr(widget, 'voice_ignore', False):
+        return ''
+
+    explicit = getattr(widget, 'voice_text', None)
+    if explicit is not None:
+        raw = explicit() if callable(explicit) else explicit
+        return clean_text_for_speech(str(raw))
+
+    from kivy.uix.label import Label
+
+    if isinstance(widget, Label):
+        caption = getattr(widget, 'caption', None)
+        raw = caption if caption else getattr(widget, 'text', '')
+        return clean_text_for_speech(raw)
+
+    return ''
+
+
+def _find_speakable_in_tree(widget, wx: float, wy: float):
+    """Recursively locates the topmost visible speakable widget at ``(wx, wy)``."""
+    from kivy.uix.screenmanager import ScreenManager
+    from kivy.uix.stencilview import StencilView
+
+    if widget is None or getattr(widget, 'opacity', 1.0) <= 0.01:
+        return None, ''
+    if getattr(widget, 'voice_ignore', False):
+        return None, ''
+
+    # Clip children inside ScrollViews / StencilViews to the visible viewport.
+    if isinstance(widget, StencilView) and not hit_test_widget(widget, wx, wy):
+        return None, ''
+
+    # Atomic voiceover containers speak a single summary rather than tiny child labels.
+    if getattr(widget, 'voice_atomic', False) and hit_test_widget(widget, wx, wy):
+        text = extract_widget_speech(widget)
+        if text:
+            return widget, text
+
+    if isinstance(widget, ScreenManager):
+        current = widget.current_screen
+        if current is not None:
+            return _find_speakable_in_tree(current, wx, wy)
+        return None, ''
+
+    # Kivy stores widget.children topmost-first.
+    for child in widget.children:
+        found, text = _find_speakable_in_tree(child, wx, wy)
+        if found is not None:
+            return found, text
+
+    if hit_test_widget(widget, wx, wy):
+        text = extract_widget_speech(widget)
+        if text:
+            return widget, text
+
+    return None, ''
+
+
+def find_hovered_speakable(window, pos):
+    """Finds the topmost speakable widget under ``pos`` in ``window``.
+
+    Respects ``ModalView`` occlusion so hovering over popups never reads
+    widgets hidden underneath the modal backdrop.
+    """
+    from kivy.uix.modalview import ModalView
+
+    wx, wy = pos
+    for root in window.children:
+        found, text = _find_speakable_in_tree(root, wx, wy)
+        if found is not None:
+            return found, text
+        if isinstance(root, ModalView):
+            break
+    return None, ''
+
+
+class HoverVoiceoverController:
+    """Listens to pointer movement on the Kivy Window and speaks hovered text."""
+
+    def __init__(self, manager: VoiceoverManager = voiceover_mgr, debounce_sec: float = 0.18):
+        self.manager = manager
+        self.debounce_sec = debounce_sec
+        self._window = None
+        self._active_widget = None
+        self._last_spoken_text = ''
+        self._pending_event = None
+        self._pending_widget = None
+        self._pending_text = ''
+        self._pointer_down = False
+
+    def attach(self, window):
+        """Binds hover tracking to the Kivy application Window."""
+        if self._window is window:
+            return
+        self.detach()
+        self._window = window
+        window.bind(
+            mouse_pos=self._on_mouse_pos,
+            on_cursor_leave=self._on_cursor_leave,
+            on_touch_down=self._on_touch_down,
+            on_touch_up=self._on_touch_up,
+        )
+
+    def detach(self):
+        """Unbinds hover tracking and cancels any scheduled speech."""
+        self._cancel_pending()
+        if self._window is not None:
+            self._window.unbind(
+                mouse_pos=self._on_mouse_pos,
+                on_cursor_leave=self._on_cursor_leave,
+                on_touch_down=self._on_touch_down,
+                on_touch_up=self._on_touch_up,
+            )
+            self._window = None
+        self._active_widget = None
+        self._last_spoken_text = ''
+        self._pointer_down = False
+
+    def reset(self):
+        """Clears hover state and cancels pending speech (e.g. on screen change)."""
+        self._cancel_pending()
+        self._active_widget = None
+        self._last_spoken_text = ''
+
+    def suppress_widget(self, widget, text: str = ''):
+        """Marks ``widget`` as already announced so hover won't immediately repeat it."""
+        self._cancel_pending()
+        self._active_widget = widget
+        self._last_spoken_text = clean_text_for_speech(text) if text else extract_widget_speech(widget)
+
+    def _on_cursor_leave(self, *_):
+        self.reset()
+
+    def _on_touch_down(self, *_):
+        self._pointer_down = True
+        self._cancel_pending()
+
+    def _on_touch_up(self, *_):
+        self._pointer_down = False
+
+    def _cancel_pending(self):
+        if self._pending_event is not None:
+            self._pending_event.cancel()
+            self._pending_event = None
+        self._pending_widget = None
+        self._pending_text = ''
+
+    def _on_mouse_pos(self, window, pos):
+        if not self.manager.enabled or self._pointer_down:
+            self._cancel_pending()
+            if not self.manager.enabled:
+                self._active_widget = None
+            return
+
+        widget, text = find_hovered_speakable(window, pos)
+        if widget is None or not text:
+            self._cancel_pending()
+            self._active_widget = None
+            self._last_spoken_text = ''
+            return
+
+        if widget is self._active_widget and text == self._last_spoken_text:
+            return
+
+        if widget is self._pending_widget and text == self._pending_text:
+            return
+
+        self._cancel_pending()
+        self._pending_widget = widget
+        self._pending_text = text
+
+        from kivy.clock import Clock
+        self._pending_event = Clock.schedule_once(self._fire_pending, self.debounce_sec)
+
+    def _fire_pending(self, _dt):
+        widget = self._pending_widget
+        text = self._pending_text
+        self._pending_event = None
+        self._pending_widget = None
+        self._pending_text = ''
+
+        if not self.manager.enabled or self._pointer_down or widget is None or not text:
+            return
+        if getattr(widget, 'opacity', 1.0) <= 0.01 or widget.get_root_window() is None:
+            return
+        self._active_widget = widget
+        self._last_spoken_text = text
+        self.manager.speak(text)
+
+
+hover_voiceover = HoverVoiceoverController()

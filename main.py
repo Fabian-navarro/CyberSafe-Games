@@ -13,6 +13,7 @@ Config.set('graphics', 'minimum_height', '500')
 Config.set('input', 'mouse', 'mouse,multitouch_on_demand')
 
 from kivy.app import App
+from kivy.core.window import Window
 from kivy.uix.screenmanager import ScreenManager, FadeTransition
 from menu import MainMenuScreen, AboutScreen
 from chat_game import ChatGameScreen
@@ -21,12 +22,13 @@ from sort_game import SortGameScreen
 from win_screen import WinScreen
 import theme
 import audio
+import voiceover
 
 
 class CyberSafeApp(App):
     title = "CyberSafe Challenges - Costa Rica 6th Grade"
     icon = "assets/images/logo_banner.png"
-    version = "0.2.0"
+    version = "0.3.0"
     
     def build(self):
         # Kid-friendly smooth fade transitions between screens
@@ -39,13 +41,21 @@ class CyberSafeApp(App):
         sm.add_widget(ConnectionsGameScreen(name='connections_game'))
         sm.add_widget(SortGameScreen(name='sort_game'))
         sm.add_widget(WinScreen(name='win_screen'))
-        
+
+        sm.bind(current=self._on_screen_changed)
         return sm
+
+    def _on_screen_changed(self, *_):
+        voiceover.hover_voiceover.reset()
+        voiceover.voiceover_mgr.stop()
 
     def on_start(self):
         audio.audio_mgr.play_music()
+        voiceover.hover_voiceover.attach(Window)
 
     def on_stop(self):
+        voiceover.hover_voiceover.detach()
+        voiceover.voiceover_mgr.shutdown()
         audio.audio_mgr.stop_music()
 
 
