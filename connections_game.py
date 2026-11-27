@@ -29,21 +29,17 @@ class MatchedGroup(Card):
         kwargs.setdefault('elevation', dp(4))
         super().__init__(**kwargs)
 
-        header_box = BoxLayout(orientation='horizontal', size_hint_y=0.4, spacing=dp(8))
-        speaker_btn = IconButton(icon='🔊', diameter=dp(28), face_color=palette.with_alpha(palette.WHITE, 0.3))
-        speaker_btn.bind(on_release=lambda x: audio_mgr.play_pronunciation(category_name[:12]))
-        
         cat_label = Label(
             text=mixed_markup(f"✅ {category_name.upper()}"),
             markup=True,
             font_name=DISPLAY_FONT,
             font_size=sp(16),
             color=palette.WHITE,
-            halign='left',
-            valign='middle'
+            halign='center',
+            valign='middle',
+            size_hint_y=0.35
         )
-        header_box.add_widget(cat_label)
-        header_box.add_widget(speaker_btn)
+        cat_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(20), None)))
 
         items_label = Label(
             text=items_text,
@@ -57,7 +53,7 @@ class MatchedGroup(Card):
         )
         items_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(20), None)))
 
-        self.add_widget(header_box)
+        self.add_widget(cat_label)
         self.add_widget(items_label)
 
         if insight:

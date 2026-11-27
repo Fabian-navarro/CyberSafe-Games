@@ -331,11 +331,12 @@ class SortGameScreen(Screen, GradientBackground):
 
         original_btn.parent.remove_widget(original_btn)
 
-        row = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(46), spacing=dp(6))
-        
         new_btn = CandyButton(
             caption=text,
-            size_hint=(0.82, 1),
+            size_hint=(1, None),
+            height=dp(48),
+            min_height=dp(44),
+            grow=True,
             font_name=BODY_FONT,
             font_size=sp(13),
             face_color=palette.with_alpha(palette.WHITE, 0.95),
@@ -343,17 +344,8 @@ class SortGameScreen(Screen, GradientBackground):
         )
         new_btn.bind(on_release=lambda x: ItemExplanationPopup(text, explanation).open())
 
-        spk_btn = IconButton(
-            icon='🔊',
-            diameter=dp(38),
-            face_color=palette.TEAL
-        )
-        spk_btn.bind(on_release=lambda x: audio_mgr.play_pronunciation(text[:12]))
-
-        row.add_widget(new_btn)
-        row.add_widget(spk_btn)
-        zone.items_list.add_widget(row)
-        punch_animation(row)
+        zone.items_list.add_widget(new_btn)
+        punch_animation(new_btn)
 
         self.feedback_label.markup = True
         self.feedback_label.text = mixed_markup("⭐ Correct! Tap the card to see why.")

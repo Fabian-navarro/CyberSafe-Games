@@ -3,7 +3,6 @@
 Provides playback for:
 - Sound effects (SFX): click, correct, wrong, fanfare/win
 - Background music (BGM) with looping and global mute control
-- Pronunciation clips with fallback generator/placeholders
 """
 import os
 import math
@@ -14,10 +13,9 @@ import settings
 
 AUDIO_DIR = os.path.join('assets', 'audio')
 SFX_DIR = os.path.join(AUDIO_DIR, 'sfx')
-VOICE_DIR = os.path.join(AUDIO_DIR, 'voice')
 MUSIC_DIR = os.path.join(AUDIO_DIR, 'music')
 
-for d in [SFX_DIR, VOICE_DIR, MUSIC_DIR]:
+for d in [SFX_DIR, MUSIC_DIR]:
     os.makedirs(d, exist_ok=True)
 
 
@@ -130,24 +128,6 @@ class AudioManager:
     def stop_music(self):
         if self._bgm:
             self._bgm.stop()
-
-    def play_pronunciation(self, phrase_id: str):
-        """Plays the spoken English pronunciation for a phrase or word."""
-        if self._is_sfx_muted:
-            return
-        
-        # Clean ID
-        clean_id = "".join([c if c.isalnum() else "_" for c in phrase_id.lower()])[:32]
-        voice_path = os.path.join(VOICE_DIR, f"{clean_id}.wav")
-        
-        if not os.path.exists(voice_path):
-            # Create a procedural friendly pronunciation placeholder beep
-            generate_beep_wav(voice_path, freq=700.0, duration=0.35, volume=0.5)
-        
-        sound = SoundLoader.load(voice_path)
-        if sound:
-            sound.volume = 1.0
-            sound.play()
 
 
 audio_mgr = AudioManager()

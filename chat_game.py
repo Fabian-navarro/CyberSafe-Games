@@ -83,14 +83,6 @@ class ChatMessage(BoxLayout):
         if align == 'right':
             self.add_widget(BoxLayout()) # Spacer
 
-        # Pronunciation button for listening comprehension
-        self.voice_btn = IconButton(
-            icon='🔊',
-            diameter=dp(36),
-            face_color=palette.TEAL
-        )
-        self.voice_btn.bind(on_release=lambda x: audio_mgr.play_pronunciation(self.raw_text[:12]))
-
         # Calculate appropriate width constraint
         max_bubble_w = min(Window.width * 0.65, dp(550))
         pad_x = dp(32)
@@ -143,10 +135,8 @@ class ChatMessage(BoxLayout):
 
         if align == 'left':
             self.add_widget(self.bubble)
-            self.add_widget(self.voice_btn)
             self.add_widget(BoxLayout()) # Spacer
         else:
-            self.add_widget(self.voice_btn)
             self.add_widget(self.bubble)
 
     def _update_rect(self, instance, value):
