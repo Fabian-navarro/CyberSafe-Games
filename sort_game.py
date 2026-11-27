@@ -127,20 +127,27 @@ class SortGameScreen(Screen, GradientBackground):
 
         root = FloatLayout()
 
-        # Global Control Bar top right
-        self.control_bar = GlobalControlBar(
-            pos_hint={'right': 0.98, 'top': 0.98}
-        )
-        root.add_widget(self.control_bar)
-
         main_box = BoxLayout(orientation='vertical', padding=[dp(25), dp(15), dp(25), dp(15)], spacing=dp(10))
 
-        # Top bar with back button
-        top_bar = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(50), spacing=dp(12))
+        # Top bar with back button (padded on right to clear GlobalControlBar)
+        top_bar = BoxLayout(
+            orientation='horizontal',
+            size_hint_y=None,
+            height=dp(50),
+            spacing=dp(12),
+            padding=[0, 0, dp(220), 0]
+        )
         back_btn = IconButton(icon='⬅️', diameter=dp(46), face_color=palette.PURPLE)
         back_btn.bind(on_release=lambda x: self.go_back_to_menu())
         
-        title = TitleLabel(text="Sort the Safety Practices", font_size=sp(26), color=palette.WHITE)
+        title = TitleLabel(
+            text="Sort the Safety Practices",
+            font_size=sp(26),
+            color=palette.WHITE,
+            halign='left',
+            valign='middle'
+        )
+        title.bind(size=title.setter('text_size'))
         top_bar.add_widget(back_btn)
         top_bar.add_widget(title)
         main_box.add_widget(top_bar)
@@ -191,6 +198,12 @@ class SortGameScreen(Screen, GradientBackground):
         main_box.add_widget(self.layout)
 
         root.add_widget(main_box)
+
+        # Global Control Bar added last so it stays above all content
+        self.control_bar = GlobalControlBar(
+            pos_hint={'right': 0.98, 'top': 0.98}
+        )
+        root.add_widget(self.control_bar)
         self.add_widget(root)
 
         self.dragging_widget = None

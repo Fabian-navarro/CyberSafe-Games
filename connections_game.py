@@ -84,16 +84,16 @@ class ConnectionsGameScreen(Screen, GradientBackground):
 
         root = FloatLayout()
 
-        # Global Control Bar top right
-        self.control_bar = GlobalControlBar(
-            pos_hint={'right': 0.98, 'top': 0.98}
-        )
-        root.add_widget(self.control_bar)
-
         self.layout = BoxLayout(orientation='vertical', padding=[dp(28), dp(12), dp(28), dp(12)], spacing=dp(10))
         
-        # Header with back button
-        header = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(48), spacing=dp(12))
+        # Header with back button (padded on right to clear GlobalControlBar)
+        header = BoxLayout(
+            orientation='horizontal',
+            size_hint_y=None,
+            height=dp(48),
+            spacing=dp(12),
+            padding=[0, 0, dp(220), 0]
+        )
         back_btn = IconButton(icon='⬅️', diameter=dp(46), face_color=palette.PURPLE)
         back_btn.bind(on_release=lambda x: self.go_back_to_menu())
         
@@ -170,6 +170,12 @@ class ConnectionsGameScreen(Screen, GradientBackground):
         board_holder.add_widget(Widget(size_hint=(1, 1)))
         self.layout.add_widget(board_holder)
         root.add_widget(self.layout)
+
+        # Global Control Bar added last so it stays above all content
+        self.control_bar = GlobalControlBar(
+            pos_hint={'right': 0.98, 'top': 0.98}
+        )
+        root.add_widget(self.control_bar)
         self.add_widget(root)
 
         self.selected = []

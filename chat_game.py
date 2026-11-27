@@ -184,12 +184,6 @@ class ChatGameScreen(Screen, GradientBackground):
 
         root = FloatLayout()
 
-        # Global Control Bar top right
-        self.control_bar = GlobalControlBar(
-            pos_hint={'right': 0.98, 'top': 0.98}
-        )
-        root.add_widget(self.control_bar)
-
         self.layout = BoxLayout(orientation='vertical', padding=[dp(25), dp(15), dp(25), dp(15)], spacing=dp(10))
 
         self.setup_header()
@@ -207,10 +201,22 @@ class ChatGameScreen(Screen, GradientBackground):
         self.layout.add_widget(self.responses_card)
 
         root.add_widget(self.layout)
+
+        # Global Control Bar added last so it always sits above screen widgets
+        self.control_bar = GlobalControlBar(
+            pos_hint={'right': 0.98, 'top': 0.98}
+        )
+        root.add_widget(self.control_bar)
         self.add_widget(root)
 
     def setup_header(self):
-        self.header = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(60), spacing=dp(12))
+        self.header = BoxLayout(
+            orientation='horizontal',
+            size_hint_y=None,
+            height=dp(60),
+            spacing=dp(12),
+            padding=[0, 0, dp(220), 0]
+        )
         
         back_btn = IconButton(icon='⬅️', diameter=dp(46), face_color=palette.PURPLE)
         back_btn.bind(on_release=lambda x: self.go_back_to_menu())

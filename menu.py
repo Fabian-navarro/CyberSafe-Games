@@ -25,12 +25,6 @@ class MainMenuScreen(Screen, GradientBackground):
 
         root = FloatLayout()
 
-        # Top Control Bar
-        self.control_bar = GlobalControlBar(
-            pos_hint={'right': 0.98, 'top': 0.96}
-        )
-        root.add_widget(self.control_bar)
-
         # Center Card Container
         center_card = Card(
             orientation='vertical',
@@ -82,6 +76,12 @@ class MainMenuScreen(Screen, GradientBackground):
         
         center_card.add_widget(btn_layout)
         root.add_widget(center_card)
+
+        # Top Control Bar added last so it stays above all content
+        self.control_bar = GlobalControlBar(
+            pos_hint={'right': 0.98, 'top': 0.98}
+        )
+        root.add_widget(self.control_bar)
         self.add_widget(root)
 
     def on_enter(self):
@@ -111,18 +111,12 @@ class AboutScreen(Screen, GradientBackground):
 
         root = FloatLayout()
 
-        # Top Control Bar
-        control_bar = GlobalControlBar(
-            pos_hint={'right': 0.98, 'top': 0.96}
-        )
-        root.add_widget(control_bar)
-
         # Center Card
         card = Card(
             orientation='vertical',
             size_hint=(None, None),
             size=(dp(620), dp(440)),
-            pos_hint={'center_x': 0.5, 'center_y': 0.5},
+            pos_hint={'center_x': 0.5, 'center_y': 0.48},
             padding=[dp(35), dp(30)],
             spacing=dp(25),
             bg_color=(1, 1, 1, 0.95),
@@ -160,6 +154,12 @@ class AboutScreen(Screen, GradientBackground):
         card.add_widget(back_btn)
         
         root.add_widget(card)
+
+        # Top Control Bar added last so it stays above all content
+        self.control_bar = GlobalControlBar(
+            pos_hint={'right': 0.98, 'top': 0.98}
+        )
+        root.add_widget(self.control_bar)
         self.add_widget(root)
 
     def change_screen(self, screen_name):
