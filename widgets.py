@@ -82,7 +82,7 @@ class AppLabel(Label):
         if self.grow:
             self.size_hint_y = None
         self.bind(size=self._update_text_size, grow=self._update_text_size,
-                  texture_size=self._update_height)
+                  font_size=self._update_text_size, texture_size=self._update_height)
         self._update_text_size()
 
     def _update_text_size(self, *_):
@@ -93,7 +93,7 @@ class AppLabel(Label):
 
     def _update_height(self, *_):
         if self.grow:
-            self.height = self.texture_size[1]
+            self.height = self.texture_size[1] + dp(4)
 
 
 class TitleLabel(Label):
@@ -111,13 +111,17 @@ class TitleLabel(Label):
         with self.canvas.before:
             self._shadow_color = Color(*self.shadow_color)
             self._shadow = Rectangle()
-        self.bind(texture=self._update_shadow, pos=self._update_shadow,
-                  size=self._update_shadow, shadow_color=self._update_shadow)
+        self.bind(texture=self._update_shadow, texture_size=self._update_shadow,
+                  pos=self._update_shadow, size=self._update_shadow,
+                  shadow_color=self._update_shadow)
         self._update_shadow()
 
     def _update_shadow(self, *_):
         self._shadow_color.rgba = self.shadow_color
         self._shadow.texture = self.texture
+        if self.texture is None:
+            self._shadow.size = (0, 0)
+            return
         tw, th = self.texture_size
         self._shadow.size = (tw, th)
         self._shadow.pos = (int(self.center_x - tw / 2) + self.shadow_offset[0],
@@ -252,6 +256,7 @@ class CandyButton(ButtonBehavior, Label):
                   disabled=self._redraw, radius=self._redraw)
         self.bind(caption=self._compose, icon=self._compose)
         self.bind(width=self._update_text_size, grow=self._update_text_size,
+                  font_size=self._update_text_size, pad_x=self._update_text_size,
                   texture_size=self._update_height)
         self._compose()
         self._update_text_size()
@@ -270,11 +275,12 @@ class CandyButton(ButtonBehavior, Label):
         self.text = '  '.join(parts)
 
     def _update_text_size(self, *_):
-        self.text_size = (max(self.width - 2 * self.pad_x, 1), None)
+        # Kivy Label padding is already inset inside text_size[0], so pass full width.
+        self.text_size = (max(self.width, 1), None)
 
     def _update_height(self, *_):
         if self.grow:
-            self.height = max(self.min_height, self.texture_size[1])
+            self.height = max(self.min_height, self.texture_size[1] + dp(4))
 
     def _redraw(self, *_):
         d = self.depth

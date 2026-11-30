@@ -16,7 +16,7 @@ from controls import GlobalControlBar
 from audio import audio_mgr
 from effects import punch_animation, shake_animation
 import palette
-from theme import BODY_FONT, DISPLAY_FONT, EMOJI_FONT
+from theme import BODY_FONT, DISPLAY_FONT, EMOJI_FONT, apply_current_font_scale
 
 
 class TypingIndicator(BoxLayout):
@@ -51,6 +51,7 @@ class TypingIndicator(BoxLayout):
 
         self.dot_count = 1
         self.anim_event = Clock.schedule_interval(self._animate_dots, 0.35)
+        apply_current_font_scale(self)
 
     def _animate_dots(self, dt):
         self.dot_count = (self.dot_count % 3) + 1
@@ -62,8 +63,8 @@ class TypingIndicator(BoxLayout):
             self.anim_event.cancel()
 
     def _update_size(self, instance, value):
-        instance.width = value[0] + dp(30)
-        instance.height = value[1] + dp(20)
+        instance.width = value[0] + dp(10)
+        instance.height = max(value[1] + dp(6), dp(38))
         self.height = instance.height + self.padding[3]
 
     def _update_rect(self, instance, value):
@@ -82,11 +83,6 @@ class ChatMessage(BoxLayout):
 
         if align == 'right':
             self.add_widget(BoxLayout()) # Spacer
-
-        # Calculate appropriate width constraint
-        max_bubble_w = min(Window.width * 0.65, dp(550))
-        pad_x = dp(32)
-        pad_y = dp(24)
 
         # Bubble container
         self.bubble = BoxLayout(
@@ -113,33 +109,41 @@ class ChatMessage(BoxLayout):
         )
         self.bubble.add_widget(self.label)
 
-        # Measure text dimensions
-        self.label.text_size = (None, None)
-        self.label.texture_update()
-        raw_w, raw_h = self.label.texture_size
-
-        if raw_w + pad_x <= max_bubble_w:
-            # Single-line or compact message
-            bubble_w = raw_w + pad_x
-            self.label.text_size = (raw_w + dp(4), None)
-            self.label.texture_update()
-            bubble_h = self.label.texture_size[1] + pad_y
-        else:
-            # Multi-line message
-            bubble_w = max_bubble_w
-            self.label.text_size = (max_bubble_w - pad_x, None)
-            self.label.texture_update()
-            bubble_h = self.label.texture_size[1] + pad_y
-
-        self.bubble.width = bubble_w
-        self.bubble.height = max(bubble_h, dp(44))
-        self.height = self.bubble.height + self.padding[3]
-
         if align == 'left':
             self.add_widget(self.bubble)
             self.add_widget(BoxLayout()) # Spacer
         else:
             self.add_widget(self.bubble)
+
+        self.bind(width=self.remeasure)
+        self.label.bind(font_size=self.remeasure)
+        apply_current_font_scale(self)
+        self.remeasure()
+
+    def on_font_scale_changed(self, _scale):
+        self.remeasure()
+
+    def remeasure(self, *_):
+        """Dynamically sizes the bubble to strictly contain wrapped text at any width or font size."""
+        pad_x = self.bubble.padding[0] + self.bubble.padding[2]
+        pad_y = self.bubble.padding[1] + self.bubble.padding[3]
+        avail_w = self.width if self.width > dp(200) else max(Window.width - dp(80), dp(260))
+        max_bubble_w = max(dp(180), min(avail_w * 0.78, dp(580)))
+        max_inner_w = max(max_bubble_w - pad_x, dp(100))
+
+        # Measure unwrapped width first to keep short messages compact
+        self.label.text_size = (None, None)
+        self.label.texture_update()
+        raw_w = self.label.texture_size[0]
+
+        inner_w = min(raw_w + dp(6), max_inner_w)
+        self.label.text_size = (inner_w, None)
+        self.label.texture_update()
+        wrapped_h = self.label.texture_size[1]
+
+        self.bubble.width = inner_w + pad_x
+        self.bubble.height = max(wrapped_h + pad_y, dp(44))
+        self.height = self.bubble.height + self.padding[3]
 
     def _update_rect(self, instance, value):
         self.bg_rect.pos = instance.pos
@@ -262,11 +266,14 @@ class ChatGameScreen(Screen, GradientBackground):
             font_size=sp(16),
             color=palette.INK,
             size_hint_y=None,
-            height=dp(26),
+            height=dp(28),
             halign='left',
             valign='middle'
         )
-        header_label.bind(width=lambda s, w: s.setter('text_size')(s, (w, None)))
+        header_label.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w, 1), None)),
+            texture_size=lambda s, ts: setattr(s, 'height', max(dp(26), ts[1] + dp(4))),
+        )
         self.responses_card.add_widget(header_label)
 
         self.responses_container = BoxLayout(
@@ -302,6 +309,7 @@ class ChatGameScreen(Screen, GradientBackground):
                     icon='👉'
                 )
                 btn.bind(on_release=lambda x, i=idx: self.handle_response(i, x))
+                apply_current_font_scale(btn)
                 self.responses_container.add_widget(btn)
 
     def handle_response(self, idx, btn):
@@ -340,7 +348,7 @@ class ChatGameScreen(Screen, GradientBackground):
             voice_atomic=True,
         )
 
-        bulb = SmartImage(icon='💡', size_hint=(None, None), size=(dp(36), dp(36)))
+        bulb = SmartImage(icon='💡', size_hint=(None, None), size=(dp(36), dp(36)), pos_hint={'center_y': 0.5})
         lbl = Label(
             text=f"Not safe! {text} Try selecting a safer reply.",
             font_name=BODY_FONT,
@@ -348,12 +356,22 @@ class ChatGameScreen(Screen, GradientBackground):
             bold=True,
             color=palette.WHITE,
             halign='left',
-            valign='middle'
+            valign='middle',
+            size_hint_y=None,
+            height=dp(40),
+            pos_hint={'center_y': 0.5},
         )
-        lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(10), None)))
+        lbl.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w - dp(8), 1), None)),
+            texture_size=lambda s, ts: (
+                setattr(s, 'height', max(dp(36), ts[1] + dp(4))),
+                setattr(self.feedback_box, 'height', max(dp(56), ts[1] + dp(24))),
+            ),
+        )
         
         self.feedback_box.add_widget(bulb)
         self.feedback_box.add_widget(lbl)
+        apply_current_font_scale(self.feedback_box)
         self.responses_container.add_widget(self.feedback_box)
         shake_animation(self.feedback_box)
 
@@ -375,10 +393,20 @@ class ChatGameScreen(Screen, GradientBackground):
             font_size=sp(18),
             color=palette.WHITE,
             halign='center',
-            valign='middle'
+            valign='middle',
+            size_hint_y=None,
+            height=dp(44),
+            pos_hint={'center_y': 0.5},
         )
-        lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(16), None)))
+        lbl.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w - dp(12), 1), None)),
+            texture_size=lambda s, ts: (
+                setattr(s, 'height', max(dp(40), ts[1] + dp(4))),
+                setattr(msg, 'height', max(dp(60), ts[1] + dp(24))),
+            ),
+        )
         msg.add_widget(lbl)
+        apply_current_font_scale(msg)
         self.responses_container.add_widget(msg)
         punch_animation(msg)
         Clock.schedule_once(lambda dt: self.go_to_win(), 2)
