@@ -50,7 +50,12 @@ class ItemExplanationPopup(ModalView):
         title_lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(20), None)))
 
         exp_box = BoxLayout(orientation='horizontal', size_hint_y=0.5, spacing=dp(10))
-        bulb = SmartImage(icon='💡', size_hint=(None, None), size=(dp(42), dp(42)))
+        bulb = SmartImage(
+            icon='💡',
+            size_hint=(None, None),
+            size=(dp(42), dp(42)),
+            voice_text="Safety tip",
+        )
         exp_lbl = Label(
             text=f"Safety Rule:\n{explanation}",
             font_name=BODY_FONT,
@@ -92,7 +97,12 @@ class DropZone(Card):
         self.base_color = color
 
         header_box = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(55), spacing=dp(8))
-        icon = SmartImage(icon=icon_emoji, size_hint=(None, None), size=(dp(40), dp(40)))
+        icon = SmartImage(
+            icon=icon_emoji,
+            size_hint=(None, None),
+            size=(dp(40), dp(40)),
+            voice_text=title,
+        )
         label = Label(
             text=title,
             font_name=DISPLAY_FONT,
@@ -137,7 +147,12 @@ class SortGameScreen(Screen, GradientBackground):
             spacing=dp(12),
             padding=[0, 0, dp(220), 0]
         )
-        back_btn = IconButton(icon='⬅️', diameter=dp(46), face_color=palette.PURPLE)
+        back_btn = IconButton(
+            icon='⬅️',
+            diameter=dp(46),
+            face_color=palette.PURPLE,
+            voice_text="Back to main menu",
+        )
         back_btn.bind(on_release=lambda x: self.go_back_to_menu())
         
         title = TitleLabel(

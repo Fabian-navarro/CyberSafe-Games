@@ -39,7 +39,12 @@ class MainMenuScreen(Screen, GradientBackground):
 
         # Title with Shield Mascot
         title_box = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(72), spacing=dp(15))
-        shield_icon = SmartImage(icon='🛡️', size_hint=(None, None), size=(dp(70), dp(70)))
+        shield_icon = SmartImage(
+            icon='🛡️',
+            size_hint=(None, None),
+            size=(dp(70), dp(70)),
+            voice_text="CyberSafe Shield",
+        )
         
         title = TitleLabel(
             text="CyberSafe Challenges",

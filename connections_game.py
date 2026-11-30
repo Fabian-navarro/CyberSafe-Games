@@ -28,6 +28,7 @@ class MatchedGroup(Card):
         kwargs.setdefault('bg_color', color)
         kwargs.setdefault('elevation', dp(4))
         super().__init__(**kwargs)
+        self.voice_text = f"{category_name}: {items_text}. {insight}" if insight else f"{category_name}: {items_text}"
 
         cat_label = Label(
             text=mixed_markup(f"✅ {category_name.upper()}"),
@@ -90,7 +91,12 @@ class ConnectionsGameScreen(Screen, GradientBackground):
             spacing=dp(12),
             padding=[0, 0, dp(220), 0]
         )
-        back_btn = IconButton(icon='⬅️', diameter=dp(46), face_color=palette.PURPLE)
+        back_btn = IconButton(
+            icon='⬅️',
+            diameter=dp(46),
+            face_color=palette.PURPLE,
+            voice_text="Back to main menu",
+        )
         back_btn.bind(on_release=lambda x: self.go_back_to_menu())
         
         title = TitleLabel(

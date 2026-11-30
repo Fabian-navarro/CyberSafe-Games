@@ -93,6 +93,8 @@ class ChatMessage(BoxLayout):
             size_hint=(None, None),
             padding=[dp(16), dp(12), dp(16), dp(12)]
         )
+        self.bubble.voice_text = text
+        self.bubble.voice_atomic = True
 
         with self.bubble.canvas.before:
             Color(*color)
@@ -208,11 +210,21 @@ class ChatGameScreen(Screen, GradientBackground):
             padding=[0, 0, dp(220), 0]
         )
         
-        back_btn = IconButton(icon='⬅️', diameter=dp(46), face_color=palette.PURPLE)
+        back_btn = IconButton(
+            icon='⬅️',
+            diameter=dp(46),
+            face_color=palette.PURPLE,
+            voice_text="Back to main menu",
+        )
         back_btn.bind(on_release=lambda x: self.go_back_to_menu())
         self.header.add_widget(back_btn)
 
-        avatar = SmartImage(icon='🧒', size_hint=(None, None), size=(dp(48), dp(48)))
+        avatar = SmartImage(
+            icon='🧒',
+            size_hint=(None, None),
+            size=(dp(48), dp(48)),
+            voice_text="Best Friend",
+        )
         self.header.add_widget(avatar)
 
         friend_name = Label(
@@ -323,7 +335,9 @@ class ChatGameScreen(Screen, GradientBackground):
             padding=[dp(15), dp(10)],
             spacing=dp(10),
             bg_color=palette.CORAL,
-            elevation=dp(6)
+            elevation=dp(6),
+            voice_text=f"Not safe! {text} Try selecting a safer reply.",
+            voice_atomic=True,
         )
 
         bulb = SmartImage(icon='💡', size_hint=(None, None), size=(dp(36), dp(36)))

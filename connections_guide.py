@@ -6,8 +6,9 @@ Kivy UI elements so kids immediately understand how to group 3 matching words.
 """
 import os
 
-from kivy.graphics import Color, RoundedRectangle
+from kivy.graphics import Color, Line, RoundedRectangle
 from kivy.metrics import dp, sp
+from kivy.properties import BooleanProperty, ObjectProperty
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
@@ -109,8 +110,10 @@ class _MiniColorBar(BoxLayout):
 
 class _StepBox(BoxLayout):
     """Softly tinted container holding one step of the how-to diagram."""
+    voice_text = ObjectProperty(None, allownone=True)
+    voice_atomic = BooleanProperty(True)
 
-    def __init__(self, tint: tuple, heading: str, **kwargs):
+    def __init__(self, tint: tuple, border_color: tuple, heading: str, **kwargs):
         kwargs.setdefault('orientation', 'vertical')
         kwargs.setdefault('padding', [dp(8), dp(5)])
         kwargs.setdefault('spacing', dp(4))
@@ -118,6 +121,8 @@ class _StepBox(BoxLayout):
         with self.canvas.before:
             Color(*tint)
             self._rect = RoundedRectangle(radius=[dp(12)])
+            Color(*border_color)
+            self._border = Line(width=dp(1.2))
         self.bind(pos=self._redraw, size=self._redraw)
 
         self.heading_label = Label(
@@ -137,6 +142,7 @@ class _StepBox(BoxLayout):
     def _redraw(self, *_):
         self._rect.pos = self.pos
         self._rect.size = self.size
+        self._border.rounded_rectangle = (self.x, self.y, self.width, self.height, dp(12))
 
 
 class ConnectionsHowToDiagram(Card):
@@ -156,12 +162,17 @@ class ConnectionsHowToDiagram(Card):
         kwargs.setdefault('bg_color', (1, 1, 1, 0.94))
         kwargs.setdefault('radius', dp(18))
         kwargs.setdefault('elevation', dp(6))
+        kwargs.setdefault(
+            'voice_text',
+            "How to play Connections: Tap 3 words that belong to the same safety topic to form a group. Find all 3 groups to win!",
+        )
         super().__init__(**kwargs)
 
         self.image_source = image_source
         self.image_path = os.path.join(IMAGE_DIR, image_source) if image_source else ''
 
         if self.has_custom_image:
+            self.voice_atomic = True
             self._build_custom_image()
         else:
             self._build_ui_diagram()
@@ -195,8 +206,10 @@ class ConnectionsHowToDiagram(Card):
         # Step 1: Example of selecting 3 related words
         self.step1 = _StepBox(
             tint=palette.with_alpha(palette.BLUE, 0.12),
-            heading="1. Tap 3 related words",
-            size_hint_x=0.35,
+            border_color=palette.with_alpha(palette.BLUE, 0.35),
+            heading="1. Tap 3 related words (Example)",
+            size_hint_x=0.36,
+            voice_text="Step 1: Tap 3 related words, for example Apple, Banana, and Grape.",
         )
         pills_row = BoxLayout(orientation='horizontal', spacing=dp(4), size_hint=(1, 1))
         for word in ("Apple", "Banana", "Grape"):
@@ -210,12 +223,15 @@ class ConnectionsHowToDiagram(Card):
             size_hint_x=None,
             width=dp(24),
         )
+        arrow1.voice_ignore = True
 
         # Step 2: Matched topic banner
         self.step2 = _StepBox(
             tint=palette.with_alpha(palette.GREEN, 0.14),
-            heading="2. Match a topic!",
-            size_hint_x=0.34,
+            border_color=palette.with_alpha(palette.GREEN, 0.4),
+            heading="2. They match a topic!",
+            size_hint_x=0.33,
+            voice_text="Step 2: When all 3 words match, they form a topic group like Fruits!",
         )
         self.step2.add_widget(
             _MiniGroupBadge("✅ FRUITS", "Apple, Banana, Grape", palette.GREEN)
@@ -228,12 +244,15 @@ class ConnectionsHowToDiagram(Card):
             size_hint_x=None,
             width=dp(24),
         )
+        arrow2.voice_ignore = True
 
         # Step 3: Complete all 3 groups to win
         self.step3 = _StepBox(
             tint=palette.with_alpha(palette.ORANGE, 0.15),
-            heading="3. Find all 3 groups!",
+            border_color=palette.with_alpha(palette.ORANGE, 0.42),
+            heading="3. Match all 3 to win!",
             size_hint_x=0.31,
+            voice_text="Step 3: Match all 3 safety groups to win the puzzle!",
         )
         win_row = BoxLayout(orientation='horizontal', spacing=dp(6), size_hint=(1, 1))
         bars = BoxLayout(orientation='vertical', spacing=dp(3), size_hint=(0.68, 1))

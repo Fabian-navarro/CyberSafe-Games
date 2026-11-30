@@ -46,7 +46,12 @@ class WinPopup(ModalView):
         )
 
         header_box = BoxLayout(orientation='horizontal', size_hint_y=0.35, spacing=dp(12))
-        trophy = SmartImage(icon='🏆', size_hint=(None, None), size=(dp(60), dp(60)))
+        trophy = SmartImage(
+            icon='🏆',
+            size_hint=(None, None),
+            size=(dp(60), dp(60)),
+            voice_text="Champion trophy",
+        )
         
         title = TitleLabel(
             text=mixed_markup("CHAMPION! ⭐"),

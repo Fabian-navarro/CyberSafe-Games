@@ -11,7 +11,7 @@ from kivy.graphics import BoxShadow, Color, Rectangle, RoundedRectangle
 from kivy.graphics.texture import Texture
 from kivy.metrics import dp, sp
 from kivy.properties import (BooleanProperty, ListProperty, NumericProperty,
-                             StringProperty)
+                             ObjectProperty, StringProperty)
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
@@ -176,6 +176,8 @@ class Card(BoxLayout):
     radius = NumericProperty(dp(24))
     elevation = NumericProperty(dp(8))
     shadow_alpha = NumericProperty(0.18)
+    voice_text = ObjectProperty(None, allownone=True)
+    voice_atomic = BooleanProperty(False)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -222,6 +224,7 @@ class CandyButton(ButtonBehavior, Label):
     grow = BooleanProperty(False)
     min_height = NumericProperty(dp(56))
     gloss = BooleanProperty(True)
+    voice_text = ObjectProperty(None, allownone=True)
 
     def __init__(self, **kwargs):
         if 'text' in kwargs:
@@ -334,6 +337,8 @@ class SmartImage(FloatLayout):
     tile_color = ListProperty(palette.with_alpha(palette.WHITE, 0.35))
     radius = NumericProperty(dp(20))
     icon_ratio = NumericProperty(0.58)
+    voice_text = ObjectProperty(None, allownone=True)
+    voice_atomic = BooleanProperty(True)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
