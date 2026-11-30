@@ -51,9 +51,11 @@ class CyberSafeApp(App):
 
     def on_start(self):
         audio.audio_mgr.play_music()
+        theme.font_scale_mgr.attach(Window)
         voiceover.hover_voiceover.attach(Window)
 
     def on_stop(self):
+        theme.font_scale_mgr.detach()
         voiceover.hover_voiceover.detach()
         voiceover.voiceover_mgr.shutdown()
         audio.audio_mgr.stop_music()

@@ -112,6 +112,7 @@ class _StepBox(BoxLayout):
     """Softly tinted container holding one step of the how-to diagram."""
     voice_text = ObjectProperty(None, allownone=True)
     voice_atomic = BooleanProperty(True)
+    font_scale_ignore = True
 
     def __init__(self, tint: tuple, border_color: tuple, heading: str, **kwargs):
         kwargs.setdefault('orientation', 'vertical')

@@ -126,6 +126,7 @@ class TitleLabel(Label):
 
 class IconLabel(Label):
     """Label that renders color emoji icons."""
+    font_scale_ignore = True
 
     def __init__(self, **kwargs):
         kwargs.setdefault('font_name', EMOJI_FONT)
@@ -309,6 +310,7 @@ class CandyButton(ButtonBehavior, Label):
 
 class IconButton(CandyButton):
     """Round candy button that only shows an emoji icon."""
+    font_scale_ignore = True
 
     def __init__(self, **kwargs):
         size = kwargs.pop('diameter', dp(54))

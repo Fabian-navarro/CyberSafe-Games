@@ -11,6 +11,7 @@ from kivy.metrics import dp
 from widgets import IconButton
 import palette
 import settings
+import theme
 from audio import audio_mgr
 from voiceover import hover_voiceover, voiceover_mgr
 
@@ -66,7 +67,9 @@ class GlobalControlBar(BoxLayout):
             diameter=dp(42),
             face_color=palette.ORANGE,
         )
-        self.font_btn.voice_text = "Change text size"
+        self.font_btn.voice_text = (
+            lambda: f"Change text size, currently {theme.get_font_scale_label()}"
+        )
         self.font_btn.bind(on_release=self._cycle_font)
 
         self.add_widget(self.voiceover_btn)
@@ -122,4 +125,7 @@ class GlobalControlBar(BoxLayout):
 
     def _cycle_font(self, instance):
         audio_mgr.play_sfx('click')
-        settings.cycle_font_scale()
+        new_scale = settings.cycle_font_scale()
+        label = theme.get_font_scale_label(new_scale)
+        hover_voiceover.suppress_widget(self.font_btn)
+        voiceover_mgr.speak(f"Text size: {label}")
