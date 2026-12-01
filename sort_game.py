@@ -165,7 +165,7 @@ class SortGameScreen(Screen, GradientBackground):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_gradient(*palette.SORT_GRADIENT)
-        self.sentences_data = load_toml('sort_game.toml')['sentences']
+        self.sentences_data = load_toml('sort_game.toml').get('sentences', [])
 
         root = FloatLayout()
 
