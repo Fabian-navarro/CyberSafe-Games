@@ -14,8 +14,9 @@ import os
 from kivy.core.text import LabelBase
 from kivy.metrics import sp
 import settings
+from utils import resource_path
 
-FONT_DIR = os.path.join('assets', 'fonts')
+FONT_DIR = resource_path('assets', 'fonts')
 
 BODY_FONT = 'CyberBody'
 DISPLAY_FONT = 'CyberDisplay'
@@ -44,7 +45,7 @@ _registered = False
 
 
 def _font_path(filename: str):
-    path = os.path.join(FONT_DIR, filename)
+    path = resource_path('assets', 'fonts', filename)
     return path if os.path.exists(path) else None
 
 

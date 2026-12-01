@@ -22,8 +22,9 @@ from kivy.utils import escape_markup
 
 import palette
 from theme import BODY_FONT, DISPLAY_FONT, EMOJI_FONT
+from utils import resource_path
 
-IMAGE_DIR = os.path.join('assets', 'images')
+IMAGE_DIR = resource_path('assets', 'images')
 
 
 # ---------------------------------------------------------------------------
@@ -362,7 +363,7 @@ class SmartImage(FloatLayout):
 
     @property
     def image_path(self) -> str:
-        return os.path.join(IMAGE_DIR, self.source) if self.source else ''
+        return resource_path('assets', 'images', self.source) if self.source else ''
 
     @property
     def has_image(self) -> bool:

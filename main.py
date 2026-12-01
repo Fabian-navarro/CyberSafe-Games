@@ -23,11 +23,12 @@ from win_screen import WinScreen
 import theme
 import audio
 import voiceover
+from utils import resource_path
 
 
 class CyberSafeApp(App):
     title = "CyberSafe Challenges - Costa Rica 6th Grade"
-    icon = "assets/images/logo_banner.png"
+    icon = resource_path('assets', 'images', 'logo_banner.png')
     version = "0.3.0"
     
     def build(self):

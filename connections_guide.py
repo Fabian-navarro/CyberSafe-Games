@@ -15,7 +15,8 @@ from kivy.uix.label import Label
 
 import palette
 from theme import BODY_FONT, DISPLAY_FONT
-from widgets import Card, IMAGE_DIR, mixed_markup
+from utils import resource_path
+from widgets import Card, mixed_markup
 
 HOWTO_IMAGE_NAME = 'connections_howto.png'
 
@@ -170,7 +171,7 @@ class ConnectionsHowToDiagram(Card):
         super().__init__(**kwargs)
 
         self.image_source = image_source
-        self.image_path = os.path.join(IMAGE_DIR, image_source) if image_source else ''
+        self.image_path = resource_path('assets', 'images', image_source) if image_source else ''
 
         if self.has_custom_image:
             self.voice_atomic = True

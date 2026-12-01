@@ -8,8 +8,24 @@ Persists user preferences such as:
 """
 import json
 import os
+import sys
 
-SETTINGS_FILE = 'settings.json'
+
+def _default_settings_path() -> str:
+    base = (
+        os.path.dirname(os.path.abspath(sys.executable))
+        if getattr(sys, 'frozen', False)
+        else os.path.dirname(os.path.abspath(__file__))
+    )
+    if os.access(base, os.W_OK):
+        return os.path.join(base, 'settings.json')
+    appdata = os.environ.get('APPDATA') or os.path.expanduser('~')
+    fallback = os.path.join(appdata, 'CyberSafeChallenges')
+    os.makedirs(fallback, exist_ok=True)
+    return os.path.join(fallback, 'settings.json')
+
+
+SETTINGS_FILE = _default_settings_path()
 
 DEFAULT_SETTINGS = {
     'music_enabled': True,

@@ -5,18 +5,21 @@ Provides playback for:
 - Background music (BGM) with looping and global mute control
 """
 import os
+import sys
 import math
 import struct
 import wave
 from kivy.core.audio import SoundLoader
 import settings
+from utils import resource_path
 
-AUDIO_DIR = os.path.join('assets', 'audio')
-SFX_DIR = os.path.join(AUDIO_DIR, 'sfx')
-MUSIC_DIR = os.path.join(AUDIO_DIR, 'music')
+AUDIO_DIR = resource_path('assets', 'audio')
+SFX_DIR = resource_path('assets', 'audio', 'sfx')
+MUSIC_DIR = resource_path('assets', 'audio', 'music')
 
-for d in [SFX_DIR, MUSIC_DIR]:
-    os.makedirs(d, exist_ok=True)
+if not getattr(sys, 'frozen', False):
+    for d in [SFX_DIR, MUSIC_DIR]:
+        os.makedirs(d, exist_ok=True)
 
 
 def generate_beep_wav(filepath: str, freq: float = 440.0, duration: float = 0.2, volume: float = 0.5):
@@ -60,6 +63,8 @@ class AudioManager:
         self._ensure_placeholders()
 
     def _ensure_placeholders(self):
+        if getattr(sys, 'frozen', False):
+            return
         placeholders = {
             'click': (os.path.join(SFX_DIR, 'click.wav'), 600.0, 0.08, 0.4),
             'correct': (os.path.join(SFX_DIR, 'correct.wav'), 880.0, 0.25, 0.5),
@@ -89,14 +94,15 @@ class AudioManager:
         if self._is_sfx_muted:
             return
         
-        sound_path = os.path.join(SFX_DIR, f"{sound_name}.wav")
+        sound_path = resource_path('assets', 'audio', 'sfx', f"{sound_name}.wav")
         if not os.path.exists(sound_path):
-            sound_path = os.path.join(SFX_DIR, f"{sound_name}.mp3")
+            sound_path = resource_path('assets', 'audio', 'sfx', f"{sound_name}.mp3")
         
         if not os.path.exists(sound_path):
-            # Generate fallback if standard
+            # Generate fallback if running from source
             if sound_name in ['click', 'correct', 'wrong', 'win']:
                 self._ensure_placeholders()
+                sound_path = os.path.join(SFX_DIR, f"{sound_name}.wav")
         
         if os.path.exists(sound_path):
             sound = self._sounds.get(sound_path)
@@ -112,9 +118,9 @@ class AudioManager:
         if self._is_music_muted:
             return
         
-        bgm_path = os.path.join(MUSIC_DIR, 'background_loop.wav')
+        bgm_path = resource_path('assets', 'audio', 'music', 'background_loop.wav')
         if not os.path.exists(bgm_path):
-            bgm_path = os.path.join(MUSIC_DIR, 'background_loop.mp3')
+            bgm_path = resource_path('assets', 'audio', 'music', 'background_loop.mp3')
         
         if os.path.exists(bgm_path):
             if not self._bgm:
