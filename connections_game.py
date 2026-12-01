@@ -4,6 +4,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.label import Label
+from kivy.uix.scrollview import ScrollView
 from kivy.uix.widget import Widget
 from kivy.graphics import Color, Rectangle
 from kivy.clock import Clock
@@ -16,18 +17,19 @@ from controls import GlobalControlBar
 from audio import audio_mgr
 from effects import punch_animation, shake_animation
 import palette
-from theme import DISPLAY_FONT, BODY_FONT, EMOJI_FONT
+from theme import DISPLAY_FONT, BODY_FONT, EMOJI_FONT, apply_current_font_scale
 
 
 class MatchedGroup(Card):
     def __init__(self, category_name, items_text, color, insight="", **kwargs):
         kwargs.setdefault('orientation', 'vertical')
         kwargs.setdefault('size_hint_y', None)
-        kwargs.setdefault('height', dp(88) if insight else dp(76))
-        kwargs.setdefault('padding', [dp(14), dp(6)])
+        kwargs.setdefault('padding', [dp(14), dp(8)])
+        kwargs.setdefault('spacing', dp(4))
         kwargs.setdefault('bg_color', color)
         kwargs.setdefault('elevation', dp(4))
         super().__init__(**kwargs)
+        self.bind(minimum_height=self.setter('height'))
         self.voice_text = f"{category_name}: {items_text}. {insight}" if insight else f"{category_name}: {items_text}"
 
         cat_label = Label(
@@ -38,21 +40,29 @@ class MatchedGroup(Card):
             color=palette.WHITE,
             halign='center',
             valign='middle',
-            size_hint_y=0.35
+            size_hint_y=None,
+            height=dp(24),
         )
-        cat_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(20), None)))
+        cat_label.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w - dp(12), 1), None)),
+            texture_size=lambda s, ts: setattr(s, 'height', max(dp(22), ts[1] + dp(2))),
+        )
 
         items_label = Label(
             text=items_text,
             font_name=BODY_FONT,
-            font_size=sp(17),
+            font_size=sp(16),
             bold=True,
             color=palette.WHITE,
             halign='center',
             valign='middle',
-            size_hint_y=0.35
+            size_hint_y=None,
+            height=dp(24),
         )
-        items_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(20), None)))
+        items_label.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w - dp(12), 1), None)),
+            texture_size=lambda s, ts: setattr(s, 'height', max(dp(22), ts[1] + dp(2))),
+        )
 
         self.add_widget(cat_label)
         self.add_widget(items_label)
@@ -66,10 +76,16 @@ class MatchedGroup(Card):
                 color=palette.WHITE,
                 halign='center',
                 valign='middle',
-                size_hint_y=0.25
+                size_hint_y=None,
+                height=dp(20),
             )
-            insight_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(20), None)))
+            insight_label.bind(
+                width=lambda s, w: setattr(s, 'text_size', (max(w - dp(12), 1), None)),
+                texture_size=lambda s, ts: setattr(s, 'height', max(dp(18), ts[1] + dp(2))),
+            )
             self.add_widget(insight_label)
+
+        apply_current_font_scale(self)
 
 
 class ConnectionsGameScreen(Screen, GradientBackground):
@@ -134,29 +150,35 @@ class ConnectionsGameScreen(Screen, GradientBackground):
             size_hint_y=None,
             height=dp(26)
         )
-        self.status_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(16), None)))
+        self.status_label.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w - dp(16), 1), None)),
+            texture_size=lambda s, ts: setattr(s, 'height', max(dp(26), ts[1] + dp(4))),
+        )
         self.layout.add_widget(self.status_label)
 
-        # Centered board layout container
+        # Centered board layout inside a ScrollView so tall font scales never clip
         self.board = BoxLayout(
             orientation='vertical',
             spacing=dp(10),
+            padding=[0, dp(2), 0, dp(10)],
             size_hint=(None, None),
             width=dp(660),
             pos_hint={'center_x': 0.5}
         )
         self.board.bind(minimum_height=self.board.setter('height'))
 
-        self.matched_container = BoxLayout(orientation='vertical', spacing=dp(8), size_hint_y=None)
+        self.matched_container = BoxLayout(orientation='vertical', spacing=dp(8), size_hint_y=None, height=0)
         self.matched_container.bind(minimum_height=self.matched_container.setter('height'))
 
-        self.grid = GridLayout(cols=3, spacing=dp(10), size_hint=(1, None))
+        self.grid = GridLayout(cols=3, spacing=dp(10), size_hint=(1, None), height=0)
         self.grid.bind(minimum_height=self.grid.setter('height'))
 
         self.shuffle_btn = CandyButton(
             caption="🔀 Shuffle Words",
             size_hint=(None, None),
-            size=(dp(200), dp(44)),
+            size=(dp(240), dp(46)),
+            min_height=dp(46),
+            grow=True,
             pos_hint={'center_x': 0.5},
             face_color=palette.PURPLE,
             font_size=sp(17)
@@ -167,10 +189,13 @@ class ConnectionsGameScreen(Screen, GradientBackground):
         self.board.add_widget(self.grid)
         self.board.add_widget(self.shuffle_btn)
 
-        board_holder = BoxLayout(orientation='vertical', size_hint=(1, 1))
-        board_holder.add_widget(self.board)
-        board_holder.add_widget(Widget(size_hint=(1, 1)))
-        self.layout.add_widget(board_holder)
+        board_wrap = BoxLayout(orientation='vertical', size_hint=(1, None))
+        board_wrap.bind(minimum_height=board_wrap.setter('height'))
+        board_wrap.add_widget(self.board)
+
+        self.board_scroll = ScrollView(size_hint=(1, 1), do_scroll_x=False)
+        self.board_scroll.add_widget(board_wrap)
+        self.layout.add_widget(self.board_scroll)
         root.add_widget(self.layout)
 
         # Global Control Bar added last so it stays above all content
@@ -322,9 +347,12 @@ class ConnectionsGameScreen(Screen, GradientBackground):
                 font_name=DISPLAY_FONT,
                 font_size=sp(18),
                 size_hint_y=None,
-                height=dp(68)
+                height=dp(66),
+                min_height=dp(66),
+                grow=True,
             )
             btn.bind(on_release=lambda x, idx=i: self.handle_click(idx, x))
+            apply_current_font_scale(btn)
             self.grid.add_widget(btn)
 
     def go_to_win(self):

@@ -5,6 +5,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.label import Label
 from kivy.uix.button import Button
+from kivy.uix.scrollview import ScrollView
 from kivy.graphics import Color, RoundedRectangle, Rectangle, Line
 from kivy.clock import Clock
 from kivy.core.window import Window
@@ -16,14 +17,14 @@ from controls import GlobalControlBar
 from audio import audio_mgr
 from effects import punch_animation, shake_animation
 import palette
-from theme import DISPLAY_FONT, BODY_FONT, EMOJI_FONT
+from theme import DISPLAY_FONT, BODY_FONT, EMOJI_FONT, apply_current_font_scale
 
 
 class ItemExplanationPopup(ModalView):
     """A popup showing educational explanation when a sorted item is tapped."""
     def __init__(self, text, explanation, **kwargs):
         super().__init__(
-            size_hint=(0.65, 0.45),
+            size_hint=(0.72, 0.52),
             auto_dismiss=True,
             background='',
             background_color=(0, 0, 0, 0.65),
@@ -32,10 +33,14 @@ class ItemExplanationPopup(ModalView):
         self.box = Card(
             orientation='vertical',
             padding=[dp(25), dp(20)],
-            spacing=dp(15),
-            bg_color=(0.12, 0.16, 0.23, 0.95),
+            spacing=dp(14),
+            bg_color=(0.12, 0.16, 0.23, 0.96),
             elevation=dp(10)
         )
+
+        body_scroll = ScrollView(size_hint=(1, 1), do_scroll_x=False)
+        body_col = BoxLayout(orientation='vertical', spacing=dp(14), size_hint_y=None)
+        body_col.bind(minimum_height=body_col.setter('height'))
 
         title_lbl = Label(
             text=f"“{text}”",
@@ -43,17 +48,22 @@ class ItemExplanationPopup(ModalView):
             font_size=sp(18),
             bold=True,
             color=palette.CYAN,
-            size_hint_y=0.3,
+            size_hint_y=None,
+            height=dp(36),
             halign='center',
             valign='middle'
         )
-        title_lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(20), None)))
+        title_lbl.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w - dp(16), 1), None)),
+            texture_size=lambda s, ts: setattr(s, 'height', max(dp(32), ts[1] + dp(6))),
+        )
 
-        exp_box = BoxLayout(orientation='horizontal', size_hint_y=0.5, spacing=dp(10))
+        exp_box = BoxLayout(orientation='horizontal', size_hint_y=None, spacing=dp(12))
         bulb = SmartImage(
             icon='💡',
             size_hint=(None, None),
             size=(dp(42), dp(42)),
+            pos_hint={'center_y': 0.5},
             voice_text="Safety tip",
         )
         exp_lbl = Label(
@@ -61,34 +71,48 @@ class ItemExplanationPopup(ModalView):
             font_name=BODY_FONT,
             font_size=sp(15),
             color=palette.WHITE,
+            size_hint_y=None,
+            height=dp(50),
             halign='left',
             valign='middle'
         )
-        exp_lbl.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(20), None)))
+        exp_lbl.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w - dp(12), 1), None)),
+            texture_size=lambda s, ts: (
+                setattr(s, 'height', max(dp(44), ts[1] + dp(8))),
+                setattr(exp_box, 'height', max(dp(50), ts[1] + dp(12))),
+            ),
+        )
         exp_box.add_widget(bulb)
         exp_box.add_widget(exp_lbl)
+
+        body_col.add_widget(title_lbl)
+        body_col.add_widget(exp_box)
+        body_scroll.add_widget(body_col)
 
         close_btn = CandyButton(
             caption="Got It!",
             face_color=palette.BLUE,
             size_hint=(None, None),
-            size=(dp(160), dp(40)),
+            size=(dp(180), dp(46)),
+            min_height=dp(44),
+            grow=True,
             font_size=sp(15),
             pos_hint={'center_x': 0.5}
         )
         close_btn.bind(on_release=lambda x: self.dismiss())
 
-        self.box.add_widget(title_lbl)
-        self.box.add_widget(exp_box)
+        self.box.add_widget(body_scroll)
         self.box.add_widget(close_btn)
         self.add_widget(self.box)
+        apply_current_font_scale(self)
 
 
 class DropZone(Card):
     def __init__(self, title, color, icon_emoji='🛡️', **kwargs):
         kwargs.setdefault('orientation', 'vertical')
-        kwargs.setdefault('padding', dp(15))
-        kwargs.setdefault('spacing', dp(10))
+        kwargs.setdefault('padding', dp(14))
+        kwargs.setdefault('spacing', dp(8))
         kwargs.setdefault('size_hint', (0.32, 1))
         kwargs.setdefault('bg_color', color)
         kwargs.setdefault('elevation', dp(8))
@@ -96,28 +120,36 @@ class DropZone(Card):
         self.is_good = False
         self.base_color = color
 
-        header_box = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(55), spacing=dp(8))
+        header_box = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(52), spacing=dp(8))
         icon = SmartImage(
             icon=icon_emoji,
             size_hint=(None, None),
-            size=(dp(40), dp(40)),
+            size=(dp(38), dp(38)),
+            pos_hint={'center_y': 0.5},
             voice_text=title,
         )
         label = Label(
             text=title,
             font_name=DISPLAY_FONT,
-            font_size=sp(22),
+            font_size=sp(21),
             bold=True,
             color=palette.WHITE,
             halign='left',
             valign='middle'
         )
+        label.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w, 1), None)),
+            texture_size=lambda s, ts: setattr(header_box, 'height', max(dp(48), ts[1] + dp(10))),
+        )
         header_box.add_widget(icon)
         header_box.add_widget(label)
         self.add_widget(header_box)
-        
-        self.items_list = BoxLayout(orientation='vertical', spacing=dp(6))
-        self.add_widget(self.items_list)
+
+        self.items_list = BoxLayout(orientation='vertical', spacing=dp(8), size_hint_y=None, height=0)
+        self.items_list.bind(minimum_height=self.items_list.setter('height'))
+        self.items_scroll = ScrollView(size_hint=(1, 1), do_scroll_x=False)
+        self.items_scroll.add_widget(self.items_list)
+        self.add_widget(self.items_scroll)
 
     def set_hover(self, hover: bool):
         if hover:
@@ -172,7 +204,7 @@ class SortGameScreen(Screen, GradientBackground):
         self.good_zone = DropZone("Safe Practices", palette.GREEN, icon_emoji='✅')
         self.good_zone.is_good = True
 
-        center = BoxLayout(orientation='vertical', size_hint=(0.36, 1), padding=[dp(10), dp(10)], spacing=dp(8))
+        center = BoxLayout(orientation='vertical', size_hint=(0.36, 1), padding=[dp(8), dp(6)], spacing=dp(8))
         instructions = Label(
             text=mixed_markup("Drag each card to Safe (left) or Unsafe (right)! 👆"),
             markup=True,
@@ -185,8 +217,10 @@ class SortGameScreen(Screen, GradientBackground):
             size_hint_y=None,
             height=dp(46)
         )
-        instructions.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(8), None)))
-        self.sentence_container = BoxLayout(orientation='vertical', spacing=dp(8))
+        instructions.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w - dp(8), 1), None)),
+            texture_size=lambda s, ts: setattr(s, 'height', max(dp(36), ts[1] + dp(6))),
+        )
         self.feedback_label = Label(
             text="Tap any sorted card to learn why!",
             font_name=BODY_FONT,
@@ -196,13 +230,20 @@ class SortGameScreen(Screen, GradientBackground):
             halign='center',
             valign='middle',
             size_hint_y=None,
-            height=dp(36)
+            height=dp(32)
         )
-        self.feedback_label.bind(width=lambda s, w: s.setter('text_size')(s, (w - dp(8), None)))
+        self.feedback_label.bind(
+            width=lambda s, w: setattr(s, 'text_size', (max(w - dp(8), 1), None)),
+            texture_size=lambda s, ts: setattr(s, 'height', max(dp(28), ts[1] + dp(6))),
+        )
+        self.sentence_container = BoxLayout(orientation='vertical', spacing=dp(8), size_hint_y=None, height=0)
+        self.sentence_container.bind(minimum_height=self.sentence_container.setter('height'))
+        self.sentence_scroll = ScrollView(size_hint=(1, 1), do_scroll_x=False)
+        self.sentence_scroll.add_widget(self.sentence_container)
         
         center.add_widget(instructions)
         center.add_widget(self.feedback_label)
-        center.add_widget(self.sentence_container)
+        center.add_widget(self.sentence_scroll)
 
         self.bad_zone = DropZone("Unsafe Practices", palette.CORAL, icon_emoji='❌')
         self.bad_zone.is_good = False
@@ -249,6 +290,8 @@ class SortGameScreen(Screen, GradientBackground):
                 caption=item['text'],
                 size_hint_y=None,
                 height=dp(52),
+                min_height=dp(48),
+                grow=True,
                 font_name=BODY_FONT,
                 font_size=sp(14),
                 face_color=palette.WHITE,
@@ -257,6 +300,7 @@ class SortGameScreen(Screen, GradientBackground):
             btn.is_good = item['is_good']
             btn.explanation = item.get('explanation', "Always follow cyber safety best practices!")
             btn.bind(on_touch_down=self.on_sentence_touch_down)
+            apply_current_font_scale(btn)
             self.sentence_container.add_widget(btn)
 
     def on_sentence_touch_down(self, instance, touch):
@@ -264,11 +308,19 @@ class SortGameScreen(Screen, GradientBackground):
             return False
             
         if instance.collide_point(*touch.pos):
+            touch_win = instance.to_window(*touch.pos)
+            # Ignore cards currently scrolled outside the visible ScrollView area
+            scroll_parent = self.sentence_scroll.parent
+            if scroll_parent is not None:
+                sx, sy = scroll_parent.to_widget(*touch_win)
+                if not self.sentence_scroll.collide_point(sx, sy):
+                    return False
+
             audio_mgr.play_sfx('click')
             punch_animation(instance)
             pos_in_window = instance.to_window(*instance.pos)
-            self.drag_offset = (pos_in_window[0] - touch.x,
-                               pos_in_window[1] - touch.y)
+            self.drag_offset = (pos_in_window[0] - touch_win[0],
+                               pos_in_window[1] - touch_win[1])
 
             self.dragging_widget = CandyButton(
                 caption=instance.caption,
@@ -277,7 +329,7 @@ class SortGameScreen(Screen, GradientBackground):
                 pos=pos_in_window,
                 face_color=palette.CYAN,
                 font_name=BODY_FONT,
-                font_size=sp(14)
+                font_size=instance.font_size
             )
             self.dragging_widget.is_good = instance.is_good
             self.dragging_widget.explanation = getattr(instance, 'explanation', "")
@@ -358,6 +410,7 @@ class SortGameScreen(Screen, GradientBackground):
             color=palette.INK
         )
         new_btn.bind(on_release=lambda x: ItemExplanationPopup(text, explanation).open())
+        apply_current_font_scale(new_btn)
 
         zone.items_list.add_widget(new_btn)
         punch_animation(new_btn)
