@@ -373,7 +373,7 @@ class ChatGameScreen(Screen, GradientBackground):
         self.feedback_box.add_widget(lbl)
         apply_current_font_scale(self.feedback_box)
         self.responses_container.add_widget(self.feedback_box)
-        shake_animation(self.feedback_box)
+        Clock.schedule_once(lambda _dt: shake_animation(self.feedback_box), 0)
 
     def show_completion(self):
         self.responses_container.clear_widgets()
@@ -408,7 +408,7 @@ class ChatGameScreen(Screen, GradientBackground):
         msg.add_widget(lbl)
         apply_current_font_scale(msg)
         self.responses_container.add_widget(msg)
-        punch_animation(msg)
+        Clock.schedule_once(lambda _dt: punch_animation(msg), 0)
         Clock.schedule_once(lambda dt: self.go_to_win(), 2)
 
     def go_to_win(self):
